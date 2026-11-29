@@ -55,3 +55,72 @@ test('事件里没有任何 token 时返回空字符串', () => {
   resolve.onEntryUrl('http://127.0.0.1:3080/', [{ url: 'http://127.0.0.1:3080/' }]);
   assert.equal(resolve.getToken(), '');
 });
+
+// ---- 按需主动向宿主请求 entry-url（issue #239 真正的修法） ----
+
+test('缓存为空时按需发起一次 entry-url 事件取 token', () => {
+  let requested = 0;
+  const resolve = createLaunchTokenResolver({
+    resolveLegacyToken: () => '',
+    requestEntryUrls: (entries) => {
+      requested += 1;
+      entries.push({ label: 'dsh web', url: 'http://127.0.0.1:3080/?token=ondemand-token' });
+    },
+  });
+  assert.equal(resolve.getToken(), 'ondemand-token');
+  assert.equal(requested, 1);
+});
+
+test('按需请求取到 token 后不再重复发起事件', () => {
+  let requested = 0;
+  const resolve = createLaunchTokenResolver({
+    requestEntryUrls: (entries) => {
+      requested += 1;
+      entries.push({ url: 'http://127.0.0.1:3080/?token=once' });
+    },
+  });
+  assert.equal(resolve.getToken(), 'once');
+  assert.equal(resolve.getToken(), 'once');
+  assert.equal(resolve.getToken(), 'once');
+  assert.equal(requested, 1);
+});
+
+test('按需请求拿不到 token 时回退旧 API', () => {
+  const resolve = createLaunchTokenResolver({
+    resolveLegacyToken: () => 'legacy-token',
+    requestEntryUrls: (entries) => { entries.push({ url: 'http://127.0.0.1:3080/' }); },
+  });
+  assert.equal(resolve.getToken(), 'legacy-token');
+});
+
+test('按需请求抛错时不把异常抛给代理', () => {
+  const resolve = createLaunchTokenResolver({
+    resolveLegacyToken: () => '',
+    requestEntryUrls: () => { throw new Error('webserver unavailable'); },
+  });
+  assert.equal(resolve.getToken(), '');
+});
+
+test('按需请求失败后 5 秒内不重复发起', () => {
+  let requested = 0;
+  const resolve = createLaunchTokenResolver({
+    resolveLegacyToken: () => '',
+    requestEntryUrls: () => { requested += 1; },
+  });
+  assert.equal(resolve.getToken(), '');
+  assert.equal(resolve.getToken(), '');
+  assert.equal(requested, 1);
+});
+
+test('宿主在事件回调之外补写 entries 时，下次取 token 也能拿到', () => {
+  const entries = [];
+  const resolve = createLaunchTokenResolver({
+    resolveLegacyToken: () => '',
+    requestEntryUrls: (target) => { target.push(entries); },
+  });
+  resolve.onEntryUrl('http://127.0.0.1:3080/', entries);
+  // 宿主在分发结束后才往同一个数组里补写条目
+  entries.push({ label: 'dsh web', url: 'http://127.0.0.1:3080/?token=late-token' });
+  assert.equal(resolve.getToken(), 'late-token');
+});
+
