@@ -1714,3 +1714,38 @@ test('原生 iOS 登录入口不可用时退回公网访问密码登录', async 
     await proxy.close();
   }
 });
+
+// ---------- issue #239：按 authority 精确算出上游会话 cookie 名 ----------
+
+test('issue #239：dshAuthCookieName 算出的名字与上游下发的一致', async () => {
+  const { dshAuthCookieName } = await import('../lib/proxy.mjs');
+  // 上游把会话 cookie 命名为 dsh-auth-<sha256(authority) 的 base64url 编码>
+  assert.equal(
+    dshAuthCookieName('127.0.0.1:63187'),
+    'dsh-auth-yyBoP4y-pmHklEj4hoNx-_uKbXikt82xzeSnrkeS-9Y',
+  );
+  // 端口不同 → 名字不同（旧端口的 cookie 不能被当成当前会话）
+  assert.notEqual(dshAuthCookieName('127.0.0.1:1234'), dshAuthCookieName('127.0.0.1:63187'));
+});
+
+test('issue #239：hasUsableAuthCookie 认得按 authority 算出的名字', async () => {
+  const { hasUsableAuthCookie, dshAuthCookieName } = await import('../lib/proxy.mjs');
+  const expected = dshAuthCookieName('127.0.0.1:63187');
+  assert.equal(hasUsableAuthCookie('dsh_pocket_token=x; ' + expected + '=1', null, expected), true);
+  assert.equal(hasUsableAuthCookie('dsh-auth-OLDPORT=stale', null, expected), false, '旧端口 cookie 不算已登录');
+});
+
+test('issue #239：upstreamPathWithLaunchToken 用算出的名字判断会话，省掉一次失败握手', async () => {
+  const { upstreamPathWithLaunchToken, dshAuthCookieName } = await import('../lib/proxy.mjs');
+  const expected = dshAuthCookieName('127.0.0.1:63187');
+  assert.equal(
+    upstreamPathWithLaunchToken('/', 'GET', expected + '=1', 'TOK', null, expected),
+    '/',
+    '算出的名字匹配 → 不补 token',
+  );
+  assert.equal(
+    upstreamPathWithLaunchToken('/', 'GET', 'dsh-auth-OLDPORT=stale', 'TOK', null, expected),
+    '/?token=TOK',
+    '旧端口 cookie → 补 token',
+  );
+});
