@@ -215,8 +215,8 @@ test('DSH 0.2.2 自带抽屉：按类名定位，并让位给官方遮罩', () =
   // 错位：> :first-child 命中遮罩、> :nth-child(2) 命中侧边栏列，主内容列留在
   // 0px 的第 2 轨 —— 手机上整个会话界面消失。必须改用官方类名后缀定位。
   assert.ok(
-    /\[data-mobile-nav="frame"\]\s*>\s*\[class\*="_centerCol"\]\s*\{[^}]*grid-column:\s*1\s*!/.test(css),
-    '主内容列必须按类名（_centerCol）拉回第 1 轨，不能按子元素序号',
+    /\[data-mobile-nav="frame"\]\s*\[class\*="_centerCol"\]\s*\{[^}]*grid-column:\s*1\s*!/.test(css),
+    '主内容列必须按类名（_centerCol）拉回第 1 轨，不能按子元素序号（后代选择器兼容 0.2.2-rc.x 的包装层）',
   );
   assert.ok(
     /\[data-mobile-nav="frame"\]\s*>\s*\[class\*="_sidebarCol"\]\s*\{[^}]*position:\s*absolute\s*!/.test(css),

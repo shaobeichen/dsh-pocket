@@ -14,8 +14,11 @@ test('resolveLayout: URL mobile 优先于一切（含宽屏）', () => {
   assert.equal(resolveLayout({ urlValue: 'mobile', stored: 'desktop', narrowMatch: false }), 'mobile');
 });
 
-test('resolveLayout: URL auto / 空 → 退到 localStorage', () => {
-  assert.equal(resolveLayout({ urlValue: 'auto', stored: 'desktop', narrowMatch: true }), 'desktop');
+test('resolveLayout: 显式 auto 无视已存偏好，直接按视口（纯函数契约）', () => {
+  // 此前漏了 auto 分支：auto 落到 stored 判定，运行时碰巧正确只因调用点先清了
+  // storage；导出的纯函数本身必须自带这条语义（评审发现）。
+  assert.equal(resolveLayout({ urlValue: 'auto', stored: 'desktop', narrowMatch: true }), 'mobile');
+  assert.equal(resolveLayout({ urlValue: 'auto', stored: 'mobile', narrowMatch: true }), 'mobile');
   // issue #228：存过的 mobile 在宽屏下不生效——桌面浏览器误开一次配对链接
   // 不应被永久钉在移动布局。真想强制走 URL 参数（每次生效，不落盘）。
   assert.equal(resolveLayout({ urlValue: '', stored: 'mobile', narrowMatch: false }), 'desktop');

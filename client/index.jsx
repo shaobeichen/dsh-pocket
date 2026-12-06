@@ -725,7 +725,16 @@ export function apply(ctx) {
         } catch { /* 忽略 */ }
       }, 'dsh-pocket: restore connection.isLoopback on dispose');
     } catch {
-      try { pocketConn.isLoopback = true; } catch { /* 忽略 */ }
+      // defineProperty 失败的典型场景：自有属性 non-configurable 但 writable
+      //（要求 configurable:true 的 defineProperty 会抛，赋值却可行）。这条回退
+      // 同样要留还原路径——否则插件启停一轮后 isLoopback 留下脏值（评审发现）。
+      try {
+        const prev = pocketConn.isLoopback;
+        pocketConn.isLoopback = true;
+        ctx.effect(() => () => {
+          try { pocketConn.isLoopback = prev; } catch { /* 忽略 */ }
+        }, 'dsh-pocket: restore connection.isLoopback (assignment fallback)');
+      } catch { /* 连赋值都失败（只读 getter）→ 放弃兜底，不改宿主状态 */ }
     }
   }
 

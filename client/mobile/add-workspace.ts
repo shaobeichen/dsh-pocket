@@ -16,16 +16,29 @@
 /** 「添加工作区」入口的文案（随语言变化），两种都覆盖。 */
 const WS_LABELS = ['添加工作区', '添加工作区…', 'Add workspace', 'Add workspace…']
 
-/** 就地隐藏「添加工作区」入口，返回清理函数。 */
+/** 就地隐藏「添加工作区」入口，返回清理函数（含还原被隐藏元素的 inline style）。 */
 export function startAddWorkspaceHider(): () => void {
+  // 记录每个被隐藏元素的原 display，卸载时还原——否则 auto 布局窄→宽切换
+  // 或插件停用后入口仍保持隐藏（评审发现：disposer 只 disconnect 不还原）。
+  const hidden = new Map<HTMLElement, string>()
   const checkOne = (node: Node): void => {
     if (node.nodeType !== 1) return
     const el = node as HTMLElement
     const txt = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
-    if (WS_LABELS.includes(txt)) {
+    if (WS_LABELS.includes(txt) && !el.hasAttribute('data-mobile-nav-hide')) {
+      hidden.set(el, el.style.display)
       el.style.display = 'none'
       el.setAttribute('data-mobile-nav-hide', 'add-workspace')
     }
+  }
+  const restoreAll = (): void => {
+    for (const [el, prev] of hidden) {
+      try {
+        el.style.display = prev
+        el.removeAttribute('data-mobile-nav-hide')
+      } catch { /* 元素已被宿主移除 → 忽略 */ }
+    }
+    hidden.clear()
   }
   const sel = '[role="menuitem"],[role="option"],li,button,a'
   document.querySelectorAll(sel).forEach(checkOne)
@@ -39,5 +52,8 @@ export function startAddWorkspaceHider(): () => void {
     }
   })
   observer.observe(document.body, { childList: true, subtree: true })
-  return () => observer.disconnect()
+  return () => {
+    observer.disconnect()
+    restoreAll()
+  }
 }

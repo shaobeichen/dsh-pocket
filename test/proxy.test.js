@@ -1798,3 +1798,155 @@ test('issue #242-5：畸形 request-target 不再把 authCheck 炸成 500（按�
     await new Promise((r) => up.server.close(r));
   }
 });
+
+// ---------- issue #242 评审收尾：hop-by-hop 头 / passRaw403 / WS fail-closed / cookie 计算名作废 ----------
+
+test('评审 P1：带 Trailer 头的原始请求不再打挂代理进程（hop-by-hop 剥离）', async () => {
+  // 上游回显它实际收到的 connection/te/trailer 头，供断言剥离效果
+  const up = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({
+      trailer: req.headers.trailer ?? null,
+      te: req.headers.te ?? null,
+      upgrade: req.headers.upgrade ?? null,
+      connection: req.headers.connection ?? null,
+    }));
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+  const proxy = await createPocketProxy({ port: 0, host: '127.0.0.1', upstream: { host: '127.0.0.1', port: up.address().port }, injectHtml: '' });
+  try {
+    // 原始 TCP（http.request 会自己管理头，构造不出带 Trailer 的恶意请求）
+    const resp = await new Promise((resolve, reject) => {
+      const sock = connect(proxy.port, '127.0.0.1', () => {
+        sock.write('GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nTrailer: X-Foo\r\nTE: trailers\r\nUpgrade: h2c\r\nConnection: close, x-drop-me\r\n\r\n');
+      });
+      let raw = '';
+      sock.on('data', (d) => { raw += d.toString(); });
+      sock.on('close', () => resolve(raw));
+      sock.on('error', reject);
+      setTimeout(() => reject(new Error('timeout')), 5000);
+    });
+    assert.match(resp, /^HTTP\/1\.1 200/, '代理存活并正常响应（修复前 ERR_HTTP_TRAILER_INVALID 未捕获异常炸进程）');
+    // 响应体是 chunked：去掉每块的长度行再拼 JSON
+    const bodyPart = resp.split('\r\n\r\n').slice(1).join('\r\n\r\n');
+    const body = JSON.parse(bodyPart.split('\r\n').filter((l) => !/^[0-9a-f]+$/i.test(l) && l !== '0').join(''));
+    assert.equal(body.trailer, null, 'trailer 已剥离');
+    assert.equal(body.te, null, 'te 已剥离');
+    assert.equal(body.upgrade, null, 'upgrade 已剥离');
+    assert.notEqual(body.connection, 'close, x-drop-me', 'connection 点名的 x-drop-me 不再透传');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
+test('评审 P2：>64KB 的 403 门禁响应溢出后客户端仍收到完整 body（content-length 自洽）', async () => {
+  const big = 'x'.repeat(80_000);
+  const up = createServer((req, res) => {
+    // 显式声明 content-length：模拟真实上游（chunked 的场景客户端本来就不等长度）
+    res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8', 'content-length': String(Buffer.byteLength(big)) });
+    res.end(big);
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+  const proxy = await createPocketProxy({ port: 0, host: '127.0.0.1', upstream: { host: '127.0.0.1', port: up.address().port }, injectHtml: '' });
+  try {
+    const res = await fetch(`http://127.0.0.1:${proxy.port}/api/data.json`, { headers: { Accept: 'application/json' } });
+    assert.equal(res.status, 403);
+    const text = await res.text();
+    assert.equal(text.length, 80_000, '溢出走 passRaw403 后 body 完整（修复前被清空缓存截断）');
+    const cl = Number(res.headers.get('content-length'));
+    assert.equal(cl, 80_000, 'content-length 与 body 自洽，客户端不会等不满挂起');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
+test('评审 P2：受保护入口缺 token 时 WS 握手被拒且带 auth-misconfigured 标记', async () => {
+  const up = await fakeUpstream();
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.port },
+    injectHtml: '',
+    auth: { isProtected: () => true, sessionKey: 'k' }, // 无 getToken
+  });
+  try {
+    const resp = await new Promise((resolve, reject) => {
+      const sock = connect(proxy.port, '127.0.0.1', () => {
+        sock.write('GET /api/events.mux HTTP/1.1\r\nHost: abc.trycloudflare.com\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n');
+      });
+      let raw = '';
+      sock.on('data', (d) => { raw += d.toString('latin1'); });
+      sock.on('close', () => resolve(raw));
+      sock.on('error', reject);
+      setTimeout(() => reject(new Error('timeout')), 5000);
+    });
+    assert.match(resp, /^HTTP\/1\.1 503/, 'WS 握手 fail closed（503，不放行）');
+    assert.match(resp, /X-Dsh-Pocket-Auth: auth-misconfigured/i, '错误标记可见');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.server.close(r));
+  }
+});
+
+test('评审 P2：学到与计算名不同的 cookie 名后，计算名自动作废（stale cookie 不再被当成会话）', async () => {
+  const { dshAuthCookieName } = await import('../lib/proxy.mjs');
+  const TOKEN = 'TOK123';
+  const up = createServer((req, res) => {
+    const url = String(req.url);
+    const cookie = String(req.headers.cookie ?? '');
+    if (url.includes(`token=${TOKEN}`)) {
+      // 上游的真实算法发出来的名字（与按 authority 算的不同）
+      res.writeHead(303, { location: '/', 'set-cookie': 'dsh-auth-realname=s1; Path=/; HttpOnly' });
+      res.end();
+    } else if (cookie.includes('dsh-auth-realname=')) {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end('ok');
+    } else {
+      res.writeHead(401, { 'content-type': 'text/plain' });
+      res.end('unauthorized');
+    }
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+  const computed = dshAuthCookieName(`127.0.0.1:${up.address().port}`);
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.address().port },
+    injectHtml: '',
+    launchToken: () => TOKEN,
+  });
+  try {
+    // 1) 带「计算名但值过期」的 cookie 访问：计算名初始有效，视为已有会话 → 不补 token → 上游 401
+    //    （这正好触发学习路径之前的状态，不改变行为；先做一次空 cookie 请求完成学习）
+    await requestWithHost(proxy.port, '/', '127.0.0.1', { accept: 'text/html' }); // 无 cookie → 注入 token → 303 → 学习 realname
+    // 2) 学习完成（realname ≠ computed）：计算名作废。带计算名 stale cookie 的请求
+    //    必须被当成「没有会话」→ 补 token → 上游看到 token（修复前并集里仍含计算名 → 401）
+    const r2 = await requestWithHost(proxy.port, '/', '127.0.0.1', { accept: 'text/html', cookie: `${computed}=stale` });
+    // 计算名 stale cookie 不再被当成有效会话 → 补 token → 上游 303。
+    // 根路径按导航处理，303 被 #91 机制转成 200 过渡页（x-dsh-pocket-handshake: transition）；
+    // 若计算名未被作废（旧行为），请求不带 token → 上游 401 → 303 dsh-pocket-auth 重试。
+    assert.equal(r2.status, 200, '注入 token 后上游 303 被转成 200 过渡页');
+    assert.equal(r2.headers['x-dsh-pocket-handshake'], 'transition', '标记为 token 过渡页，而非 303 重试');
+    assert.ok((r2.headers['set-cookie'] ?? []).toString().includes('dsh-auth-realname'), '上游的会话 cookie 照发');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
+test('评审 P2：ipLocks 有过期清理与 2000 条上限，不无限增长', async () => {
+  const { createRateLimiter } = await import('../lib/proxy.mjs');
+  // 关掉全局锁（globalMaxFailures 拉满），否则 50 次后全局锁定，单 IP 断言无从谈起
+  const limiter = createRateLimiter({ maxFailures: 1, lockMs: 60_000, globalMaxFailures: Infinity });
+  limiter.record('victim-a'); // 第一个锁
+  assert.equal(limiter.status('victim-a').locked, true);
+  // 制造 3000 个不同 IP 的锁 → 超限后最旧的被丢弃
+  for (let i = 0; i < 3000; i++) limiter.record(`ip-${i}`);
+  assert.equal(limiter.status('victim-a').locked, false, '最旧的锁条目被上限清理丢弃');
+  assert.equal(limiter.status('ip-2999').locked, true, '新条目仍然有效');
+  // 过期锁：status 读到已过期的条目顺手清理，返回未锁
+  const limiter2 = createRateLimiter({ maxFailures: 1, lockMs: 20, globalMaxFailures: Infinity });
+  limiter2.record('short-lived');
+  await new Promise((r) => setTimeout(r, 40));
+  assert.equal(limiter2.status('short-lived').locked, false, '过期锁不再命中');
+});

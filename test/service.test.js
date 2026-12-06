@@ -965,3 +965,57 @@ test('startTunnel 同步抛错后不残留 rejected 的 in-flight（TDZ 回归�
   assert.equal((await service.status()).tunnelRunning, true, '隧道确实起来了');
   await service.dispose();
 });
+
+// ---------- issue #254 评审收尾：disposed 栅栏的三个竞态窗口 ----------
+
+test('disposed：startProxy 在 createProxy 挂起期间被 dispose → 代理被立即关闭且抛错', async () => {
+  const events = [];
+  let releaseCreate = null;
+  const gate = new Promise((r) => { releaseCreate = r; });
+  const internals = {
+    ...stubInternals(),
+    createProxy: async ({ port }) => {
+      await gate; // 模拟 createProxy 慢（listen 中被卸载的窗口）
+      return {
+        port,
+        close: async () => { events.push('closed'); },
+      };
+    },
+  };
+  const service = createPocketService({ dshPort: 3080, port: 3081, internals });
+  const starting = service.startProxy();
+  await service.dispose(); // createProxy 还没返回就卸载
+  releaseCreate();
+  await assert.rejects(starting, /disposed|已卸载/, '栅栏拦截：抛出 disposed 错误而不是返回游离代理');
+  assert.ok(events.includes('closed'), '刚创建的代理被栅栏立即关闭，不留游离监听');
+});
+
+test('disposed：dispose 后调 startTunnel / restoreTunnelIfNeeded 不再拉起隧道', async () => {
+  const internals = stubInternals();
+  const service = createPocketService({ dshPort: 3080, port: 3081, internals });
+  await service.dispose();
+  const url = await service.startTunnel();
+  assert.equal(url, null, '已卸载的服务不再拉起隧道');
+  await service.restoreTunnelIfNeeded();
+  assert.deepEqual(internals.started, [], 'stub startTunnel 未被调用，无 cloudflared 进程');
+});
+
+test('disposed：startTunnel 在途（startProxy 未返回）时 dispose → 不产生游离隧道', async () => {
+  const events = [];
+  let releaseCreate = null;
+  const gate = new Promise((r) => { releaseCreate = r; });
+  const internals = {
+    ...stubInternals(),
+    createProxy: async ({ port }) => {
+      await gate;
+      return { port, close: async () => { events.push('closed'); } };
+    },
+  };
+  const service = createPocketService({ dshPort: 3080, port: 3081, internals });
+  const starting = service.startTunnel(); // startProxy 在途，tunnelWanted 已置 true
+  await service.dispose();
+  releaseCreate();
+  await assert.rejects(starting, /disposed|已卸载|not wanted|已停用/, 'ensureTunnel 守卫拦住卸载后的隧道 spawn');
+  assert.deepEqual(internals.started, [], 'stub startTunnel 未被调用，无游离 cloudflared');
+  assert.ok(events.includes('closed'), '在途创建的代理被栅栏关闭（或 dispose 收尾关闭），不留游离监听');
+});

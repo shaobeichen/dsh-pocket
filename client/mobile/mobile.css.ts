@@ -195,16 +195,12 @@ export const MOBILE_CSS = `
      > :nth-child(2) 从主内容列变成了侧边栏列，主内容列留在 0px 的第 2 轨
      —— 手机上整个会话界面消失（只剩背景）。改用官方类名后缀定位，与元素
      顺序解耦（类名形如 gURaQa_centerCol，哈希前缀每次构建都会变）。 */
-  [data-mobile-nav="frame"] > [class*="_centerCol"] {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-  }
   /* issue #251（部分 DSH 0.2.2-rc.x 的 frame 与 centerCol 之间多了一层包装元素）：
      子代组合器匹配不到，centerCol 留在官方的 grid-column:2（0px 轨），主内容被挤到
      x=视口宽度、宽 0 —— 窄屏整页只剩汉堡按钮和小鲸鱼。按类名后缀的后代选择器兜底：
      frame 内的 _centerCol 全量唯一，后代匹配安全；正常宿主上两条规则等价，多一层
-     包装的宿主由这条救回。 */
+     包装的宿主由这条救回。评审后只保留这一条：它与子代规则同优先级同声明，
+     恒覆盖前者，两条并存纯属冗余。 */
   [data-mobile-nav="frame"] [class*="_centerCol"] {
     grid-column: 1 !important;
     grid-row: 1 !important;

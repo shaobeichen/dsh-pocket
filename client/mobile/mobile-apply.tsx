@@ -34,7 +34,15 @@ export function mobileApply(ctx): void {
   const narrowMQ = window.matchMedia('(max-width: 1023px)');
   const stored = persistLayoutFromUrl(urlValue);
   const layout = resolveLayout({ urlValue, stored, narrowMatch: narrowMQ.matches });
+  // 记住宿主原有的标记值（通常没有），插件停用/热重载时还原，不留脏属性
+  const prevLayoutAttr = document.body?.getAttribute('data-dsh-pocket-layout') ?? null;
   document.body?.setAttribute('data-dsh-pocket-layout', layout);
+  ctx.effect(() => () => {
+    try {
+      if (prevLayoutAttr === null) document.body?.removeAttribute('data-dsh-pocket-layout');
+      else document.body?.setAttribute('data-dsh-pocket-layout', prevLayoutAttr);
+    } catch { /* 文档已卸载等边缘情况 */ }
+  }, 'dsh-mobile-nav: restore body layout marker on dispose');
   // 软键盘上的 Enter/换行键只换行、不发送（composer-enter.ts）。装在 layout
   // 早退之前：手机即使显式选了 desktop 布局，也不该被软键盘回车把草稿发出去；
   // 非触屏桌面端在事件里被判掉，行为不变。

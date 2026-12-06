@@ -21,7 +21,11 @@ export function resolveLayout({ urlValue, stored, narrowMatch }) {
   const url = String(urlValue ?? '').trim();
   if (url === 'desktop') return 'desktop';
   if (url === 'mobile') return 'mobile';
-  // 'auto' / 空 / 非法值 → 用 localStorage / matchMedia
+  // 显式 'auto'：URL 参数语义高于一切，无视已存偏好、直接按视口走。
+  // （此前漏了这条分支，'auto' 会落到下面的 stored 判定——运行时碰巧正确只因
+  // 调用点先用 persistLayoutFromUrl 清了 storage，但纯函数契约与注释不符。）
+  if (url === 'auto') return narrowMatch ? 'mobile' : 'desktop';
+  // 空 / 非法值 → 用 localStorage / matchMedia
   if (stored === 'desktop') return 'desktop';
   if (stored === 'mobile' && narrowMatch) return 'mobile';
   return narrowMatch ? 'mobile' : 'desktop';

@@ -487,14 +487,26 @@ function MobileDrawerFooter({ useSessions, downloadSessionLog, toggleSidebar, t 
 // client/mobile/add-workspace.ts
 var WS_LABELS = ["\u6DFB\u52A0\u5DE5\u4F5C\u533A", "\u6DFB\u52A0\u5DE5\u4F5C\u533A\u2026", "Add workspace", "Add workspace\u2026"];
 function startAddWorkspaceHider() {
+  const hidden = /* @__PURE__ */ new Map();
   const checkOne = (node) => {
     if (node.nodeType !== 1) return;
     const el = node;
     const txt = (el.getAttribute("aria-label") ?? el.textContent ?? "").trim();
-    if (WS_LABELS.includes(txt)) {
+    if (WS_LABELS.includes(txt) && !el.hasAttribute("data-mobile-nav-hide")) {
+      hidden.set(el, el.style.display);
       el.style.display = "none";
       el.setAttribute("data-mobile-nav-hide", "add-workspace");
     }
+  };
+  const restoreAll = () => {
+    for (const [el, prev] of hidden) {
+      try {
+        el.style.display = prev;
+        el.removeAttribute("data-mobile-nav-hide");
+      } catch {
+      }
+    }
+    hidden.clear();
   };
   const sel = '[role="menuitem"],[role="option"],li,button,a';
   document.querySelectorAll(sel).forEach(checkOne);
@@ -508,12 +520,15 @@ function startAddWorkspaceHider() {
     }
   });
   observer.observe(document.body, { childList: true, subtree: true });
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    restoreAll();
+  };
 }
 
 // client/mobile/composer-enter.ts
 var COMPOSER_INPUT_SELECTOR = "[data-composer-input]";
-var HIGHLIGHTED_MENU_SELECTOR = '[role="listbox"][aria-activedescendant]';
+var LISTBOX_SELECTOR = '[role="listbox"]';
 function isSoftKeyboardDevice() {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
   try {
@@ -534,9 +549,39 @@ function isComposerEnter(event) {
   if (!(input instanceof HTMLElement) || !input.isContentEditable) return false;
   return !input.hasAttribute("data-composer-composing");
 }
+function findVisibleHighlightedListbox(input) {
+  const candidates = [];
+  const controls = input.getAttribute("aria-controls");
+  if (controls) {
+    for (const id of controls.split(/\s+/)) {
+      const el = id ? document.getElementById(id) : null;
+      if (el) candidates.push(el);
+    }
+  }
+  if (candidates.length === 0) {
+    const container = input.parentElement ?? document.body;
+    candidates.push(...Array.from(container.querySelectorAll(LISTBOX_SELECTOR)));
+    if (candidates.length === 0) candidates.push(...Array.from(document.querySelectorAll(LISTBOX_SELECTOR)));
+  }
+  for (const el of candidates) {
+    if (!el.hasAttribute("aria-activedescendant")) continue;
+    if (el.getClientRects().length === 0) continue;
+    return el;
+  }
+  return null;
+}
 function claimShiftEnter(event) {
   try {
     Object.defineProperty(event, "shiftKey", { value: true, configurable: true });
+    if (typeof event.getModifierState === "function") {
+      const original = event.getModifierState.bind(event);
+      Object.defineProperty(event, "getModifierState", {
+        value(key) {
+          return key === "Shift" ? true : original(key);
+        },
+        configurable: true
+      });
+    }
     return true;
   } catch {
     return false;
@@ -544,16 +589,19 @@ function claimShiftEnter(event) {
 }
 function installComposerEnterGuard(options = {}) {
   const softKeyboard = options.isSoftKeyboard ?? isSoftKeyboardDevice;
-  const hasHighlightedMenu = options.hasHighlightedMenu ?? (() => document.querySelector(HIGHLIGHTED_MENU_SELECTOR) !== null);
+  const hasHighlightedMenu = options.hasHighlightedMenu ?? ((input) => findVisibleHighlightedListbox(input) !== null);
   const onKeyDown = (event) => {
     if (!softKeyboard()) return;
     if (!isComposerEnter(event)) return;
-    if (hasHighlightedMenu()) return;
+    const target = event.target;
+    const input = target instanceof Element ? target.closest(COMPOSER_INPUT_SELECTOR) : null;
+    if (!(input instanceof Element)) return;
+    if (hasHighlightedMenu(input)) return;
     claimShiftEnter(event);
   };
-  document.addEventListener("keydown", onKeyDown, true);
+  window.addEventListener("keydown", onKeyDown, true);
   return () => {
-    document.removeEventListener("keydown", onKeyDown, true);
+    window.removeEventListener("keydown", onKeyDown, true);
   };
 }
 
@@ -740,16 +788,12 @@ var MOBILE_CSS = `
      > :nth-child(2) \u4ECE\u4E3B\u5185\u5BB9\u5217\u53D8\u6210\u4E86\u4FA7\u8FB9\u680F\u5217\uFF0C\u4E3B\u5185\u5BB9\u5217\u7559\u5728 0px \u7684\u7B2C 2 \u8F68
      \u2014\u2014 \u624B\u673A\u4E0A\u6574\u4E2A\u4F1A\u8BDD\u754C\u9762\u6D88\u5931\uFF08\u53EA\u5269\u80CC\u666F\uFF09\u3002\u6539\u7528\u5B98\u65B9\u7C7B\u540D\u540E\u7F00\u5B9A\u4F4D\uFF0C\u4E0E\u5143\u7D20
      \u987A\u5E8F\u89E3\u8026\uFF08\u7C7B\u540D\u5F62\u5982 gURaQa_centerCol\uFF0C\u54C8\u5E0C\u524D\u7F00\u6BCF\u6B21\u6784\u5EFA\u90FD\u4F1A\u53D8\uFF09\u3002 */
-  [data-mobile-nav="frame"] > [class*="_centerCol"] {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    min-width: 0 !important;
-  }
   /* issue #251\uFF08\u90E8\u5206 DSH 0.2.2-rc.x \u7684 frame \u4E0E centerCol \u4E4B\u95F4\u591A\u4E86\u4E00\u5C42\u5305\u88C5\u5143\u7D20\uFF09\uFF1A
      \u5B50\u4EE3\u7EC4\u5408\u5668\u5339\u914D\u4E0D\u5230\uFF0CcenterCol \u7559\u5728\u5B98\u65B9\u7684 grid-column:2\uFF080px \u8F68\uFF09\uFF0C\u4E3B\u5185\u5BB9\u88AB\u6324\u5230
      x=\u89C6\u53E3\u5BBD\u5EA6\u3001\u5BBD 0 \u2014\u2014 \u7A84\u5C4F\u6574\u9875\u53EA\u5269\u6C49\u5821\u6309\u94AE\u548C\u5C0F\u9CB8\u9C7C\u3002\u6309\u7C7B\u540D\u540E\u7F00\u7684\u540E\u4EE3\u9009\u62E9\u5668\u515C\u5E95\uFF1A
      frame \u5185\u7684 _centerCol \u5168\u91CF\u552F\u4E00\uFF0C\u540E\u4EE3\u5339\u914D\u5B89\u5168\uFF1B\u6B63\u5E38\u5BBF\u4E3B\u4E0A\u4E24\u6761\u89C4\u5219\u7B49\u4EF7\uFF0C\u591A\u4E00\u5C42
-     \u5305\u88C5\u7684\u5BBF\u4E3B\u7531\u8FD9\u6761\u6551\u56DE\u3002 */
+     \u5305\u88C5\u7684\u5BBF\u4E3B\u7531\u8FD9\u6761\u6551\u56DE\u3002\u8BC4\u5BA1\u540E\u53EA\u4FDD\u7559\u8FD9\u4E00\u6761\uFF1A\u5B83\u4E0E\u5B50\u4EE3\u89C4\u5219\u540C\u4F18\u5148\u7EA7\u540C\u58F0\u660E\uFF0C
+     \u6052\u8986\u76D6\u524D\u8005\uFF0C\u4E24\u6761\u5E76\u5B58\u7EAF\u5C5E\u5197\u4F59\u3002 */
   [data-mobile-nav="frame"] [class*="_centerCol"] {
     grid-column: 1 !important;
     grid-row: 1 !important;
@@ -1733,6 +1777,7 @@ function resolveLayout({ urlValue, stored, narrowMatch }) {
   const url = String(urlValue ?? "").trim();
   if (url === "desktop") return "desktop";
   if (url === "mobile") return "mobile";
+  if (url === "auto") return narrowMatch ? "mobile" : "desktop";
   if (stored === "desktop") return "desktop";
   if (stored === "mobile" && narrowMatch) return "mobile";
   return narrowMatch ? "mobile" : "desktop";
@@ -1759,7 +1804,15 @@ function mobileApply(ctx) {
   const narrowMQ = window.matchMedia("(max-width: 1023px)");
   const stored = persistLayoutFromUrl(urlValue);
   const layout = resolveLayout({ urlValue, stored, narrowMatch: narrowMQ.matches });
+  const prevLayoutAttr = document.body?.getAttribute("data-dsh-pocket-layout") ?? null;
   document.body?.setAttribute("data-dsh-pocket-layout", layout);
+  ctx.effect(() => () => {
+    try {
+      if (prevLayoutAttr === null) document.body?.removeAttribute("data-dsh-pocket-layout");
+      else document.body?.setAttribute("data-dsh-pocket-layout", prevLayoutAttr);
+    } catch {
+    }
+  }, "dsh-mobile-nav: restore body layout marker on dispose");
   ctx.effect(
     () => installComposerEnterGuard(),
     "dsh-mobile-nav: touch keyboard Enter inserts a line break instead of sending"
@@ -3068,7 +3121,14 @@ function apply(ctx) {
       }, "dsh-pocket: restore connection.isLoopback on dispose");
     } catch {
       try {
+        const prev = pocketConn.isLoopback;
         pocketConn.isLoopback = true;
+        ctx.effect(() => () => {
+          try {
+            pocketConn.isLoopback = prev;
+          } catch {
+          }
+        }, "dsh-pocket: restore connection.isLoopback (assignment fallback)");
       } catch {
       }
     }

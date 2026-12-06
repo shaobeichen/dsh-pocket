@@ -129,11 +129,19 @@ function lanIPv4() {
 async function printQr(url, label) {
   // 终端二维码用 MIT 的 `qrcode`（与网页侧同一依赖）渲染。此前的 `qrcode-terminal`
   // 是 Apache-2.0，与插件的 GPL-2.0 不兼容，分发给发行方时 license 冲突（issue #240）。
-  const { default: QRCode } = await import('qrcode');
-  const qr = await QRCode.toString(url, { type: 'terminal', small: true });
-  console.log(`\n${label}\n  ${url}`);
-  console.log(qr);
-  console.log('');
+  // 渲染失败只降级为纯文本 URL：代理已经在监听，不能因二维码画不出来把整个
+  // CLI exit(1)（评审发现：旧实现走回调不会抛，换 async 后这成了回归风险）。
+  try {
+    const { default: QRCode } = await import('qrcode');
+    const qr = await QRCode.toString(url, { type: 'terminal', small: true });
+    console.log(`\n${label}\n  ${url}`);
+    console.log(qr);
+    console.log('');
+  } catch (err) {
+    console.log(`\n${label}\n  ${url}`);
+    console.warn(`⚠️  二维码渲染失败（${err?.message ?? err}），已降级为纯文本地址`);
+    console.log('');
+  }
 }
 
 async function main() {
