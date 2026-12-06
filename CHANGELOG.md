@@ -1,3 +1,14 @@
+## [2.13.3](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.2...v2.13.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* [#242](https://github.com/shaobeichen/dsh-pocket/issues/242) 安全收口 + [#240](https://github.com/shaobeichen/dsh-pocket/issues/240)/[#243](https://github.com/shaobeichen/dsh-pocket/issues/243)/[#251](https://github.com/shaobeichen/dsh-pocket/issues/251)/[#254](https://github.com/shaobeichen/dsh-pocket/issues/254)/[#255](https://github.com/shaobeichen/dsh-pocket/issues/255) 修复 ([5e5c6d8](https://github.com/shaobeichen/dsh-pocket/commit/5e5c6d8217d394f1a59acb41eff28cddaec4bb3f)), closes [#242-1](https://github.com/shaobeichen/dsh-pocket/issues/242-1) [#242-3](https://github.com/shaobeichen/dsh-pocket/issues/242-3) [#242-4](https://github.com/shaobeichen/dsh-pocket/issues/242-4) [#242-5](https://github.com/shaobeichen/dsh-pocket/issues/242-5) [#242-2](https://github.com/shaobeichen/dsh-pocket/issues/242-2)
+* **launch-token:** 按需向宿主请求 entry-url 取启动 token，按 authority 精确算会话 cookie 名 ([#241](https://github.com/shaobeichen/dsh-pocket/issues/241)) ([a776942](https://github.com/shaobeichen/dsh-pocket/commit/a776942ea146ff0aee65fd476786dc05206ef93b)), closes [#185](https://github.com/shaobeichen/dsh-pocket/issues/185)
+* **mobile:** 软键盘 Enter 只换行，不再直接发送 ([#244](https://github.com/shaobeichen/dsh-pocket/issues/244)) ([aece8cd](https://github.com/shaobeichen/dsh-pocket/commit/aece8cdfe166533278800e1f2c4517a98e8bc3d9))
+* **proxy:** WS 心跳改纯被动，不再向透传字节流注入 Ping 帧 ([#249](https://github.com/shaobeichen/dsh-pocket/issues/249)) ([c1d7a3e](https://github.com/shaobeichen/dsh-pocket/commit/c1d7a3e55a10e04cd8a4051df9fb19884cf49b0d))
+* 全面评审收尾——hop-by-hop 崩溃、隧道卸载竞态、fail-closed 补全 ([080b64e](https://github.com/shaobeichen/dsh-pocket/commit/080b64eec19d57fa04a6f725b8d24abb43021212)), closes [#254](https://github.com/shaobeichen/dsh-pocket/issues/254) [#241](https://github.com/shaobeichen/dsh-pocket/issues/241) [105/#255](https://github.com/shaobeichen/dsh-pocket/issues/255)
+
 ## [2.13.2](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.1...v2.13.2) (2026-11-22)
 
 
