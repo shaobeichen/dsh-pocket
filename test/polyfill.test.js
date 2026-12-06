@@ -93,3 +93,37 @@ test('polyfill：randomUUID 在缺失时安装（非安全上下文场景）', (
   }
 });
 
+
+test('polyfill（issue #243）：注入内容包含 Promise.withResolvers 补丁', () => {
+  assert.ok(RANDOM_UUID_POLYFILL.includes('Promise.withResolvers'), '含 Promise.withResolvers polyfill');
+});
+
+test('polyfill（issue #243）：缺失 Promise.withResolvers 时安装且行为正确', () => {
+  const orig = Promise.withResolvers;
+  try {
+    delete Promise.withResolvers; // 模拟 Chrome 114 WebView（119 之前无此 API）
+    const js = polyfillJs();
+    const context = {
+      self: globalThis, Promise, window: {},
+    };
+    runInNewContext(js, context);
+    assert.equal(typeof Promise.withResolvers, 'function', '缺失时安装 polyfill');
+    const { promise, resolve, reject } = Promise.withResolvers();
+    assert.ok(promise instanceof Promise, '返回的 promise 是 Promise 实例');
+    resolve('ok');
+    return promise.then((v) => assert.equal(v, 'ok'));
+  } finally {
+    if (orig === undefined) delete Promise.withResolvers;
+    else Promise.withResolvers = orig;
+  }
+});
+
+test('polyfill（issue #243）：原生 Promise.withResolvers 存在时不覆盖', () => {
+  const orig = Promise.withResolvers;
+  try {
+    runInNewContext(polyfillJs(), { self: globalThis, Promise, window: {} });
+    assert.equal(Promise.withResolvers, orig, '不覆盖原生实现');
+  } finally {
+    Promise.withResolvers = orig;
+  }
+});

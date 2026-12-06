@@ -55,8 +55,24 @@ test('persistLayoutFromUrl: 显式 desktop/mobile 写入 localStorage', () => {
   assert.equal(persistLayoutFromUrl('mobile'), 'mobile');
   assert.equal(persistLayoutFromUrl('auto'), '');
   assert.equal(store.has('dsh-pocket.layout'), false);
-  assert.equal(persistLayoutFromUrl(''), '');
   assert.equal(persistLayoutFromUrl('garbage'), '');
+});
+
+test('persistLayoutFromUrl（issue #251）：无参数访问保留已存偏好，只有显式 auto 才清除', () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v),
+    removeItem: (k) => store.delete(k),
+  };
+  assert.equal(persistLayoutFromUrl('desktop'), 'desktop');
+  // 此前无参数访问一律 removeItem，用户带 ?dsh-layout=desktop 存下的偏好
+  // 在下一次普通访问就被清掉，持久化从未真正生效（iOS 加主屏必然丢参数）
+  assert.equal(persistLayoutFromUrl(''), 'desktop');
+  assert.equal(store.get('dsh-pocket.layout'), 'desktop', '无参数不清除已存偏好');
+  assert.equal(persistLayoutFromUrl('garbage'), 'desktop', '非法值同理不清除');
+  assert.equal(persistLayoutFromUrl('auto'), '');
+  assert.equal(store.has('dsh-pocket.layout'), false, '显式 ?auto 仍然清除');
 });
 
 test('打包产物里带上布局模式判定的关键字', () => {

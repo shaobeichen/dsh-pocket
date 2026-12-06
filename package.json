@@ -28,8 +28,7 @@
     "test:local": "node --test --test-timeout=300000 \"test/local/*.test.js\""
   },
   "dependencies": {
-    "qrcode": "^1.5.4",
-    "qrcode-terminal": "^0.12.0"
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@semantic-release/changelog": "^6.0.3",

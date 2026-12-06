@@ -12,12 +12,9 @@
 import { networkInterfaces } from 'node:os';
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
 import { randomBytes, randomInt } from 'node:crypto';
 import { createPocketProxy, classifyHost } from '../lib/proxy.mjs';
 import { startQuickTunnel } from '../lib/tunnel.mjs';
-
-const require = createRequire(import.meta.url);
 
 /** 自定义密码的最短长度（issue #40：别让人设 `1234`）。 */
 export const MIN_PIN_LENGTH = 6;
@@ -129,10 +126,13 @@ function lanIPv4() {
   return addrs[0] ?? null;
 }
 
-function printQr(url, label) {
-  const qrcodeTerminal = require('qrcode-terminal');
+async function printQr(url, label) {
+  // 终端二维码用 MIT 的 `qrcode`（与网页侧同一依赖）渲染。此前的 `qrcode-terminal`
+  // 是 Apache-2.0，与插件的 GPL-2.0 不兼容，分发给发行方时 license 冲突（issue #240）。
+  const { default: QRCode } = await import('qrcode');
+  const qr = await QRCode.toString(url, { type: 'terminal', small: true });
   console.log(`\n${label}\n  ${url}`);
-  qrcodeTerminal.generate(url, { small: true }, (qr) => console.log(qr));
+  console.log(qr);
   console.log('');
 }
 
@@ -164,7 +164,7 @@ async function main() {
 
   const lan = lanIPv4();
   if (lan) {
-    printQr(entryUrl(`http://${lan}:${port}`, pin), '📶 局域网访问（手机连同一 WiFi）：');
+    await printQr(entryUrl(`http://${lan}:${port}`, pin), '📶 局域网访问（手机连同一 WiFi）：');
   } else {
     console.log('⚠️  未检测到局域网 IP，跳过局域网二维码');
   }
@@ -186,7 +186,7 @@ async function main() {
     console.log('🌐 正在建立公网隧道（cloudflared）…');
     try {
       tunnel = await startQuickTunnel({ port, signal: controller.signal });
-      printQr(entryUrl(tunnel.url, pin), '🌐 公网访问（人在外面也能用）：');
+      await printQr(entryUrl(tunnel.url, pin), '🌐 公网访问（人在外面也能用）：');
       console.log('   隧道会持续运行；Ctrl+C 退出（下次启动会换新 URL）');
       console.log('   注意：CLI 模式不含就绪探活/自愈，隧道静默失效时需手动重启（设置页插件模式才自愈）。');
     } catch (err) {

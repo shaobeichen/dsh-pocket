@@ -1,8 +1,9 @@
 // 布局模式判定（issue #74：宽屏手机/Pad 可选电脑布局）
 //
 // 优先级：URL 参数 (?dsh-layout=desktop|mobile|auto) > localStorage > 默认 auto。
-//   - 'auto' 不写 localStorage，仅按 matchMedia 走；
-//   - 显式 'desktop' / 'mobile' 同步到 localStorage，下次无 URL 参数也走同样布局。
+//   - 'auto' 不写 localStorage，仅按 matchMedia 走（并清除已存的偏好）；
+//   - 显式 'desktop' / 'mobile' 同步到 localStorage，下次无 URL 参数也走同样布局
+//     （persistLayoutFromUrl 对无参数访问不再清除，见 issue #251）。
 //
 // localStorage 是按浏览器隔离的，但一次误开就会写入（issue #228：桌面浏览器
 // 打开一次带 ?dsh-layout=mobile 的配对链接，宽屏页面被永久钉在移动布局）。
@@ -32,7 +33,11 @@ export function persistLayoutFromUrl(urlValue) {
   const v = String(urlValue ?? '').trim();
   try {
     if (v === 'desktop' || v === 'mobile') localStorage.setItem('dsh-pocket.layout', v);
-    else if (v === 'auto' || v === '') localStorage.removeItem('dsh-pocket.layout');
+    else if (v === 'auto') localStorage.removeItem('dsh-pocket.layout');
+    // URL 无参数（'' / 非法值）时不动作（issue #251）：此前一律 removeItem，
+    // 用户带 ?dsh-layout=desktop 存下的偏好在下一次普通访问就被清掉，
+    // 「下次无 URL 参数也走同样布局」的持久化从未真正生效；iOS 加主屏
+    // 取 start_url 必然丢参数，书签方案也救不回来。显式 ?auto 仍然可清除。
   } catch { /* 隐私模式/无 storage → 静默 */ }
   try {
     const s = localStorage.getItem('dsh-pocket.layout');

@@ -702,15 +702,30 @@ function PocketSettingsTab({ rpcCall, t }) {
 }
 
 export function apply(ctx) {
-  // 兜底：确保 connection.isLoopback 为 true（issue #58）。
+  // connection.isLoopback 兜底（issue #58 / #255）。
   // 注：代理注入的 loopback 补丁（proxy.mjs LOOPBACK_ENV_PATCH）已在 #105 移除——
   // 它与 DSH Desktop 2.0.4+ 客户端运行时不兼容，会令 BootHandoff 阶段白屏。
   // #58「远程浏览器开设置页」需上游提供官方信任来源机制才能正经解决；此处仅保留兜底。
-  if (ctx?.connection) {
+  //
+  // #255：这段改写必须只作用于**经代理打开**的页面。宿主的 isLoopback 由页面地址
+  // 决定、整页生命周期固定，别的插件会把它当「这是本机页面」的事实来用——无条件
+  // 改 true 会污染用户经局域网 IP / 反代直开 dsh web 的页面，停用插件后也不还原。
+  // 经代理的页面由页内 TRANSPORT_API_CLIENT_SHIM 补 ownsHost: true（宿主据此自己算
+  // isLoopback，且比本插件 apply 早，#100），所以这里只是旧宿主的兜底：用页内
+  // shim 标记识别代理页面，保留最近一次描述符，卸载时精确还原。
+  const pocketConn = ctx?.connection;
+  if (pocketConn && document.querySelector('script[data-dsh-pocket-transport-shim]')) {
     try {
-      Object.defineProperty(ctx.connection, 'isLoopback', { value: true, writable: true, configurable: true });
+      const own = Object.getOwnPropertyDescriptor(pocketConn, 'isLoopback');
+      Object.defineProperty(pocketConn, 'isLoopback', { value: true, writable: true, configurable: true });
+      ctx.effect(() => () => {
+        try {
+          if (own) Object.defineProperty(pocketConn, 'isLoopback', own);
+          else delete pocketConn.isLoopback;
+        } catch { /* 忽略 */ }
+      }, 'dsh-pocket: restore connection.isLoopback on dispose');
     } catch {
-      try { ctx.connection.isLoopback = true; } catch { /* 忽略 */ }
+      try { pocketConn.isLoopback = true; } catch { /* 忽略 */ }
     }
   }
 

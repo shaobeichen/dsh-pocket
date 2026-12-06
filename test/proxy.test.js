@@ -1174,7 +1174,10 @@ test('classifyHost（issue #66）：loopback/私网归类，陌生域名一律 p
   assert.equal(classifyHost('127.0.0.1:3081'), 'loopback');
   assert.equal(classifyHost('[::1]:3081'), 'loopback');
   assert.equal(classifyHost('0.0.0.0'), 'loopback');
-  assert.equal(classifyHost(''), 'loopback');
+  // 无 Host / 全局 IPv6 字面量 → public（issue #242-1：fail closed，
+  // 此前兜底成 loopback 与文档相反，loopback 源 + 伪造 Host 可跳过公网密码）
+  assert.equal(classifyHost(''), 'public');
+  assert.equal(classifyHost('2606:4700::1'), 'public', '任意全局 IPv6 不再判成本机');
   // lan：RFC1918 私网 / IPv6 ULA / mDNS / NetBIOS 单标签名
   assert.equal(classifyHost('192.168.1.5:3081'), 'lan');
   assert.equal(classifyHost('10.0.0.2'), 'lan');
@@ -1751,4 +1754,47 @@ test('issue #239：upstreamPathWithLaunchToken 用算出的名字判断会话，
     '/?token=TOK',
     '旧端口 cookie → 补 token',
   );
+});
+
+// ---------- issue #242：受保护 Host 拿不到 token 时必须 fail closed ----------
+
+test('issue #242-3：protectedHost 为真而 getToken 缺失 → HTTP 请求一律 503，不放行到上游', async () => {
+  const up = await fakeUpstream();
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.port },
+    injectHtml: '',
+    // 故意只给 isProtected、不给 getToken：受保护但无凭据可校验
+    auth: { isProtected: () => true, sessionKey: 'k' },
+  });
+  try {
+    const html = await getWithHost(proxy.port, 'abc.trycloudflare.com', { accept: 'text/html' });
+    assert.equal(html.status, 503, '浏览器导航拿到 503（此前会静默放行到上游）');
+    // 根路径按导航处理（isHtmlRequest），JSON 分支用非 .html 路径验证
+    const api = await requestWithHost(proxy.port, '/api/data.json', 'abc.trycloudflare.com', { accept: 'application/json' });
+    assert.equal(api.status, 503, 'API 请求拿到 503');
+    assert.ok(api.body.includes('auth-misconfigured'), '错误标记可见，便于排障');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.server.close(r));
+  }
+});
+
+test('issue #242-5：畸形 request-target 不再把 authCheck 炸成 500（按无 ?token= 处理）', async () => {
+  const up = await fakeUpstream();
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.port },
+    injectHtml: '',
+    auth: { getToken: () => '12345678', isProtected: () => true, sessionKey: 'k' },
+  });
+  try {
+    // `//[` 会让 authCheck 里的 new URL(req.url, 'http://x') 抛 Invalid URL
+    const res = await requestWithHost(proxy.port, '//[', 'abc.trycloudflare.com', { accept: 'application/json' });
+    assert.notEqual(res.status, 500, 'authCheck 不得抛出未捕获异常');
+    assert.ok(res.status === 401 || res.status === 200, `畸形路径走正常认证判定（实际 ${res.status}）`);
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.server.close(r));
+  }
 });

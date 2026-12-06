@@ -745,6 +745,16 @@ var MOBILE_CSS = `
     grid-row: 1 !important;
     min-width: 0 !important;
   }
+  /* issue #251\uFF08\u90E8\u5206 DSH 0.2.2-rc.x \u7684 frame \u4E0E centerCol \u4E4B\u95F4\u591A\u4E86\u4E00\u5C42\u5305\u88C5\u5143\u7D20\uFF09\uFF1A
+     \u5B50\u4EE3\u7EC4\u5408\u5668\u5339\u914D\u4E0D\u5230\uFF0CcenterCol \u7559\u5728\u5B98\u65B9\u7684 grid-column:2\uFF080px \u8F68\uFF09\uFF0C\u4E3B\u5185\u5BB9\u88AB\u6324\u5230
+     x=\u89C6\u53E3\u5BBD\u5EA6\u3001\u5BBD 0 \u2014\u2014 \u7A84\u5C4F\u6574\u9875\u53EA\u5269\u6C49\u5821\u6309\u94AE\u548C\u5C0F\u9CB8\u9C7C\u3002\u6309\u7C7B\u540D\u540E\u7F00\u7684\u540E\u4EE3\u9009\u62E9\u5668\u515C\u5E95\uFF1A
+     frame \u5185\u7684 _centerCol \u5168\u91CF\u552F\u4E00\uFF0C\u540E\u4EE3\u5339\u914D\u5B89\u5168\uFF1B\u6B63\u5E38\u5BBF\u4E3B\u4E0A\u4E24\u6761\u89C4\u5219\u7B49\u4EF7\uFF0C\u591A\u4E00\u5C42
+     \u5305\u88C5\u7684\u5BBF\u4E3B\u7531\u8FD9\u6761\u6551\u56DE\u3002 */
+  [data-mobile-nav="frame"] [class*="_centerCol"] {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0 !important;
+  }
 
   /* The sidebar column (first grid child) becomes a left drawer. The drawer
      hugs the sidebar content exactly (the wide sidebar carries an inline
@@ -1732,7 +1742,7 @@ function persistLayoutFromUrl(urlValue) {
   const v = String(urlValue ?? "").trim();
   try {
     if (v === "desktop" || v === "mobile") localStorage.setItem("dsh-pocket.layout", v);
-    else if (v === "auto" || v === "") localStorage.removeItem("dsh-pocket.layout");
+    else if (v === "auto") localStorage.removeItem("dsh-pocket.layout");
   } catch {
   }
   try {
@@ -3044,12 +3054,21 @@ function PocketSettingsTab({ rpcCall, t }) {
   );
 }
 function apply(ctx) {
-  if (ctx?.connection) {
+  const pocketConn = ctx?.connection;
+  if (pocketConn && document.querySelector("script[data-dsh-pocket-transport-shim]")) {
     try {
-      Object.defineProperty(ctx.connection, "isLoopback", { value: true, writable: true, configurable: true });
+      const own = Object.getOwnPropertyDescriptor(pocketConn, "isLoopback");
+      Object.defineProperty(pocketConn, "isLoopback", { value: true, writable: true, configurable: true });
+      ctx.effect(() => () => {
+        try {
+          if (own) Object.defineProperty(pocketConn, "isLoopback", own);
+          else delete pocketConn.isLoopback;
+        } catch {
+        }
+      }, "dsh-pocket: restore connection.isLoopback on dispose");
     } catch {
       try {
-        ctx.connection.isLoopback = true;
+        pocketConn.isLoopback = true;
       } catch {
       }
     }
