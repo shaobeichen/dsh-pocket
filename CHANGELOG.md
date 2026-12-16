@@ -1,3 +1,11 @@
+## [2.13.4](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.3...v2.13.4) (2026-12-16)
+
+
+### Bug Fixes
+
+* [#261](https://github.com/shaobeichen/dsh-pocket/issues/261) HTTPS 入口 cookie 加 Secure + [#265](https://github.com/shaobeichen/dsh-pocket/issues/265) 上游地址可配置 ([afe3595](https://github.com/shaobeichen/dsh-pocket/commit/afe35950a82cc28dfd3ba1294497ee1288f1dafe))
+* **proxy:** 失效的旧 token cookie 不再阻止 ?token= 补种新 cookie ([#263](https://github.com/shaobeichen/dsh-pocket/issues/263)) ([6d9f64f](https://github.com/shaobeichen/dsh-pocket/commit/6d9f64f612549ce22712524edcabaa141da8db73))
+
 ## [2.13.3](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.2...v2.13.3) (2026-12-06)
 
 
