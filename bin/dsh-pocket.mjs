@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
 import { createPocketProxy, classifyHost } from '../lib/proxy.mjs';
 import { startQuickTunnel } from '../lib/tunnel.mjs';
+import { upstreamHost } from '../lib/ip.mjs';
 
 /** 自定义密码的最短长度（issue #40：别让人设 `1234`）。 */
 export const MIN_PIN_LENGTH = 6;
@@ -24,7 +25,7 @@ export function parseArgs(argv) {
     port: 3081,
     host: '0.0.0.0',
     public: false,
-    upstream: { host: '127.0.0.1', port: 3080 },
+    upstream: { host: upstreamHost(), port: 3080 },
     pin: null,
     noAuth: false,
   };

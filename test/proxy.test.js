@@ -6,7 +6,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { connect } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 
-import { createPocketProxy, createHandshakeTracker, hasUsableAuthCookie, upstreamPathWithLaunchToken } from '../lib/proxy.mjs';
+import { createPocketProxy, createHandshakeTracker, hasUsableAuthCookie, upstreamPathWithLaunchToken, isSecureRequest } from '../lib/proxy.mjs';
 
 /** 构造一个带掩码的 WS 文本帧（浏览器在握手后立即发的首帧，会进 upgrade 的 head）。 */
 function maskedTextFrame(text) {
@@ -1555,6 +1555,49 @@ test('失效的旧 dsh_pocket_token cookie 不能阻止 ?token= 补种新 cookie
       req.on('error', reject); req.end();
     });
     assert.equal(r3, 401, '仅失效 cookie 无 token → 401');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
+
+// ---------- issue #261：HTTPS 入口的 dsh_pocket_token 带 Secure ----------
+test('issue #261: isSecureRequest 按 x-forwarded-proto / 公网 Host 判定，局域网明文 http 不加 Secure', () => {
+  assert.equal(isSecureRequest({ headers: {} }, 'lan:3081'), false, '局域网 IP → 不加 Secure');
+  assert.equal(isSecureRequest({ headers: {} }, '127.0.0.1:3081'), false, '回环 → 不加 Secure');
+  assert.equal(isSecureRequest({ headers: { 'x-forwarded-proto': 'https' } }, 'lan:3081'), true, '反代声明 https → 加 Secure');
+  assert.equal(isSecureRequest({ headers: { 'x-forwarded-proto': 'http, https' } }, 'lan:3081'), false, '取第一个 proto');
+  assert.equal(isSecureRequest({ headers: {} }, 'abc.trycloudflare.com'), true, '公网域名 → 加 Secure');
+  assert.equal(isSecureRequest({ headers: {} }, '192.168.1.5:3081'), false, '纯 IP 局域网 → 不加');
+});
+
+
+test('issue #261: 公网 ?token= 种 cookie 带 Secure，局域网不带', async () => {
+  const http = await import('node:http');
+  const TOKEN = 'pin12345';
+  const SK = 'sess-key';
+  const up = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<html><body>hi</body></html>');
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.address().port },
+    auth: { getToken: () => TOKEN, isProtected: () => true, sessionKey: SK },
+  });
+  const ask = (host) => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: proxy.port, path: `/?token=${TOKEN}`, headers: { Host: host, Accept: 'text/html' } }, (res) => {
+      res.resume(); res.on('end', () => resolve(res.headers['set-cookie'] ?? []));
+    });
+    req.on('error', reject); req.end();
+  });
+  try {
+    const publicCookie = (await ask('abc.trycloudflare.com')).join(';');
+    assert.match(publicCookie, /dsh_pocket_token=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+; Secure/, '公网带 Secure');
+    const lanCookie = (await ask('192.168.1.5:3081')).join(';');
+    assert.doesNotMatch(lanCookie, /Secure/, '局域网不带 Secure');
   } finally {
     await proxy.close();
     await new Promise((r) => up.close(r));
