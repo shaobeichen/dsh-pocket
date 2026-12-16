@@ -1505,6 +1505,63 @@ test('?token=<原始 PIN> 直达种 HttpOnly cookie，issue #35', async () => {
 });
 
 
+test('失效的旧 dsh_pocket_token cookie 不能阻止 ?token= 补种新 cookie', async () => {
+  // 回归：浏览器保留上一代理实例签发的失效 cookie（sessionKey 已变）时，带 ?token=
+  // 的分享链接能打开首页（authCheck 认 query token），但修前 maybeSeedAuthCookie 因
+  // 「已有 cookie」提前返回、不补发新 cookie → 后续子资源全部 401 → 页面报
+  // client-modules: HTML did not preload。
+  const http = await import('node:http');
+  const TOKEN = 'pin12345';
+  const SK = 'sess-key';
+  const up = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<html><body>hi</body></html>');
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.address().port },
+    auth: { getToken: () => TOKEN, isProtected: () => true, sessionKey: SK },
+  });
+  const crypto = await import('node:crypto');
+  const hashed = crypto.createHash('sha256').update(`${TOKEN}:${SK}`).digest('hex');
+  const STALE = 'f'.repeat(64); // 上一实例的失效哈希，当前 sessionKey 下必然不匹配
+  try {
+    // 1) 带失效旧 cookie + 正确 ?token=：200 且补发正确的新 cookie
+    const r1 = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: proxy.port, path: `/?token=${TOKEN}`, headers: { Host: 'x:3081', Accept: 'text/html', Cookie: `dsh_pocket_token=${STALE}` } }, (res) => {
+        res.resume(); res.on('end', () => resolve({ status: res.statusCode, setCookie: res.headers['set-cookie'] }));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert.equal(r1.status, 200, '首页 200');
+    const sc = Array.isArray(r1.setCookie) ? r1.setCookie.join(';') : String(r1.setCookie ?? '');
+    assert.ok(sc.includes(`dsh_pocket_token=${hashed}`), `失效旧 cookie 也应被新 cookie 覆盖（实得：${sc.slice(0, 200)}）`);
+
+    // 2) 用新 cookie 访问子资源：200（修前这里 401）
+    const r2 = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: proxy.port, path: '/assets/x.js', headers: { Host: 'x:3081', Cookie: `dsh_pocket_token=${hashed}` } }, (res) => {
+        res.resume(); res.on('end', () => resolve(res.statusCode));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert.equal(r2, 200, '子资源 200');
+
+    // 3) 对照：只有失效 cookie、没有 ?token= → 401（不能借此放宽鉴权）
+    const r3 = await new Promise((resolve, reject) => {
+      const req = http.request({ host: '127.0.0.1', port: proxy.port, path: '/assets/x.js', headers: { Host: 'x:3081', Cookie: `dsh_pocket_token=${STALE}` } }, (res) => {
+        res.resume(); res.on('end', () => resolve(res.statusCode));
+      });
+      req.on('error', reject); req.end();
+    });
+    assert.equal(r3, 401, '仅失效 cookie 无 token → 401');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
+
 // ---------- issue #185：按「当前上游」的 cookie 名判定会话 ----------
 
 test('issue #185：hasUsableAuthCookie 只认学到的当前 cookie 名，未学到时一律不认（补一次握手）', () => {
