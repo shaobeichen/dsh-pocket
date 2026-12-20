@@ -2167,8 +2167,8 @@ var zh2 = {
   "modeQuick": "\u968F\u673A\u57DF\u540D\uFF08\u9ED8\u8BA4\uFF09",
   "modeNamed": "\u56FA\u5B9A\u57DF\u540D",
   "modeOff": "\u4E0D\u4F7F\u7528\u96A7\u9053",
-  "offHint": "\u516C\u7F51\u96A7\u9053\u5DF2\u5173\u95ED\uFF1A\u82E5\u4F60\u5DF2\u81EA\u5EFA\u53CD\u5411\u4EE3\u7406\uFF0C\u628A\u4EE3\u7406\u6307\u5411\u672C\u673A\u4EE3\u7406\u7AEF\u53E3\uFF08\u9ED8\u8BA4 3081\uFF09\uFF0C\u7528\u4F60\u81EA\u5DF1\u7684\u57DF\u540D\u8BBF\u95EE\u5373\u53EF\u2014\u2014\u516C\u7F51\u5BC6\u7801\u4F9D\u7136\u751F\u6548\uFF08\u89C1\u4E0B\u65B9\uFF09\u3002",
-  "offPublicToast": "\u2705 \u516C\u7F51\u8BBF\u95EE\u5DF2\u751F\u6548\uFF1A\u8D70\u4F60\u7684\u53CD\u5411\u4EE3\u7406\u57DF\u540D\uFF08\u516C\u7F51\u5BC6\u7801\u89C1\u4E0B\u65B9\uFF09\uFF1B\u672C\u6A21\u5F0F\u4E0D\u521B\u5EFA\u96A7\u9053",
+  "offOffHint": "\u516C\u7F51\u8BBF\u95EE\u5DF2\u5173\u95ED\uFF1A\u81EA\u5B9A\u4E49\u57DF\u540D\uFF08\u542B\u4F60\u7684\u53CD\u5411\u4EE3\u7406\u57DF\u540D\uFF09\u4F1A\u88AB\u672C\u673A\u62D2\u7EDD\u3002\u70B9\u4E0A\u65B9\u300C\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u300D\u540E\u6062\u590D\u7528\u4F60\u81EA\u5DF1\u7684\u57DF\u540D\u8BBF\u95EE\uFF08\u4ECD\u9700\u516C\u7F51\u5BC6\u7801\uFF09\u3002",
+  "offOnHint": "\u516C\u7F51\u8BBF\u95EE\u5DF2\u5F00\u542F\uFF1A\u8D70\u4F60\u7684\u53CD\u5411\u4EE3\u7406\u57DF\u540D\uFF08\u5BC6\u7801\u89C1\u4E0B\u65B9\u300C\u8BBF\u95EE\u5BC6\u7801\u300D\uFF09\uFF1B\u70B9\u4E0A\u65B9\u300C\u5173\u95ED\u516C\u7F51\u300D\u53EF\u968F\u65F6\u5207\u65AD\u5916\u90E8\u8BBF\u95EE\u3002",
   "namedSummary": "\u56FA\u5B9A\u57DF\u540D\uFF1A{host} \xB7 Token {token}",
   "namedTokenSet": "\u5DF2\u914D\u7F6E",
   "namedTokenMissing": "\u672A\u914D\u7F6E",
@@ -2273,8 +2273,8 @@ var en2 = {
   "modeQuick": "Random URL (default)",
   "modeNamed": "Fixed domain",
   "modeOff": "No tunnel",
-  "offHint": "Public tunnel is off. If you run your own reverse proxy, point it at the local proxy port (default 3081) and access DSH via your own domain \u2014 the public PIN still applies (see below).",
-  "offPublicToast": "\u2705 Public access is on via your own reverse proxy (PIN below); no tunnel created in this mode",
+  "offOffHint": 'Public access is off: custom domains (including your own reverse proxy domain) are rejected. Click "Enable anywhere" above to restore access via your own domain (the public PIN still applies).',
+  "offOnHint": 'Public access is on via your own reverse proxy domain (PIN below); click "Stop" above to cut off external access at any time.',
   "namedSummary": "Fixed domain: {host} \xB7 Token {token}",
   "namedTokenSet": "configured",
   "namedTokenMissing": "not set",
@@ -2379,8 +2379,8 @@ var ja2 = {
   "modeQuick": "\u30E9\u30F3\u30C0\u30E0\u30C9\u30E1\u30A4\u30F3\uFF08\u30C7\u30D5\u30A9\u30EB\u30C8\uFF09",
   "modeNamed": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3",
   "modeOff": "\u30C8\u30F3\u30CD\u30EB\u4E0D\u4F7F\u7528",
-  "offHint": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30C8\u30F3\u30CD\u30EB\u306F\u30AA\u30D5\u3067\u3059\u3002\u81EA\u524D\u306E\u30EA\u30D0\u30FC\u30B9\u30D7\u30ED\u30AD\u30B7\u3092\u304A\u6301\u3061\u306E\u5834\u5408\u306F\u3001\u30ED\u30FC\u30AB\u30EB\u306E\u30D7\u30ED\u30AD\u30B7\u30DD\u30FC\u30C8\uFF08\u65E2\u5B9A 3081\uFF09\u306B\u5411\u3051\u3066\u3001\u81EA\u5206\u306E\u30C9\u30E1\u30A4\u30F3\u3067\u30A2\u30AF\u30BB\u30B9\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30D1\u30D6\u30EA\u30C3\u30AF PIN \u306F\u5F15\u304D\u7D9A\u304D\u6709\u52B9\u3067\u3059\uFF08\u4E0B\u3092\u53C2\u7167\uFF09\u3002",
-  "offPublicToast": "\u2705 \u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u6709\u52B9\uFF1A\u81EA\u524D\u30D7\u30ED\u30AD\u30B7\u306E\u30C9\u30E1\u30A4\u30F3\u7D4C\u7531\uFF08PIN \u306F\u4E0B\u8A18\uFF09\uFF1B\u3053\u306E\u30E2\u30FC\u30C9\u3067\u306F\u30C8\u30F3\u30CD\u30EB\u3092\u4F5C\u6210\u3057\u307E\u305B\u3093",
+  "offOffHint": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u306F\u30AA\u30D5\u3067\u3059\uFF1A\u30AB\u30B9\u30BF\u30E0\u30C9\u30E1\u30A4\u30F3\uFF08\u81EA\u524D\u306E\u30EA\u30D0\u30FC\u30B9\u30D7\u30ED\u30AD\u30B7 \u30C9\u30E1\u30A4\u30F3\u3092\u542B\u3080\uFF09\u306F\u62D2\u5426\u3055\u308C\u307E\u3059\u3002\u4E0A\u306E\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u6709\u52B9\u5316\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u81EA\u5206\u306E\u30C9\u30E1\u30A4\u30F3\u3067\u306E\u30A2\u30AF\u30BB\u30B9\u304C\u5FA9\u65E7\u3057\u307E\u3059\uFF08\u30D1\u30D6\u30EA\u30C3\u30AF PIN \u306F\u5F15\u304D\u7D9A\u304D\u6709\u52B9\uFF09\u3002",
+  "offOnHint": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u6709\u52B9\uFF1A\u81EA\u524D\u30EA\u30D0\u30FC\u30B9\u30D7\u30ED\u30AD\u30B7\u306E\u30C9\u30E1\u30A4\u30F3\u7D4C\u7531\u3067\u30A2\u30AF\u30BB\u30B9\uFF08PIN \u306F\u4E0B\u8A18\uFF09\u3002\u4E0A\u306E\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u3092\u505C\u6B62\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u5916\u90E8\u30A2\u30AF\u30BB\u30B9\u3092\u5207\u65AD\u3067\u304D\u307E\u3059\u3002",
   "namedSummary": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\uFF1A{host} \xB7 Token {token}",
   "namedTokenSet": "\u8A2D\u5B9A\u6E08\u307F",
   "namedTokenMissing": "\u672A\u8A2D\u5B9A",
@@ -2562,7 +2562,6 @@ function PocketSettingsTab({ rpcCall, t }) {
   const [disclaimerOpen, setDisclaimerOpen] = (0, import_react2.useState)(false);
   const [disclaimerChecked, setDisclaimerChecked] = (0, import_react2.useState)(false);
   const doStartTunnel = async () => {
-    if (status?.tunnelConfig?.mode === "off") return;
     const cfg = status?.tunnelConfig;
     if (cfg?.mode === "named" && (!cfg.hostname || !cfg.tokenSet)) {
       setTunnelState({ phase: "error", detail: t("namedNeedCfg"), startedAt: null });
@@ -2736,6 +2735,7 @@ function PocketSettingsTab({ rpcCall, t }) {
   const tunnelModeView = status?.tunnelConfig ?? { mode: "quick", hostname: "", tokenSet: false };
   const namedMode = tunnelModeView.mode === "named";
   const offMode = tunnelModeView.mode === "off";
+  const publicOn = Boolean(tunnelUrl) || offMode && status?.offPublicEnabled === true;
   const namedActive = namedMode || tunnelCfg !== null;
   const errText = (msg) => {
     const s = String(msg ?? "");
@@ -2912,16 +2912,16 @@ function PocketSettingsTab({ rpcCall, t }) {
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         (0, import_react2.createElement)("span", { style: { fontWeight: 600, fontSize: 13 } }, t("wanAccess")),
-        // 「开启公网访问」按钮任何模式下都保留（issue #268）：它的语义是开启公网访问，
-        // 隧道只是达成手段之一。off 模式点击不建隧道，只提示公网访问已经经自建
-        // 反向代理生效（代理对陌生域名的放行/密码校验与隧道状态无关）。
-        tunnelUrl ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
+        // 「开启公网访问」按钮状态跟随 publicOn（issue #268）：off 模式由公网访问
+        // 开关驱动、其余模式由隧道地址驱动；开→「关闭公网」、关→「开启公网访问」，
+        // 与原版交互一致。off 模式点击开启时服务端不建隧道，只放行自定义域名。
+        publicOn ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
           "button",
-          { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: offMode ? () => showToast(t("offPublicToast")) : startTunnel, disabled: busy || tunnelStarting },
+          { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
           busy || tunnelStarting ? t("opening") : t("enable")
         )
       ),
-      offMode ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t("offHint")) : tunnelRestarting ? (0, import_react2.createElement)(
+      offMode ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? "offOnHint" : "offOffHint")) : tunnelRestarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-warn-primary,#b45309)" } },
         errText(tunnelStateDetail) || t("reconnecting")
@@ -2933,7 +2933,7 @@ function PocketSettingsTab({ rpcCall, t }) {
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" } },
         fmt(t, "error", { detail: errText(tunnelStateDetail) || t("unknownError") })
-      ) : !tunnelUrl && !isDesktop ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t("wanOffHint")) : null,
+      ) : !tunnelUrl && !offMode && !isDesktop ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t("wanOffHint")) : null,
       status ? (0, import_react2.createElement)(
         "div",
         null,

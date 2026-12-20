@@ -827,39 +827,51 @@ test('公网隧道自动恢复：dispose（进程退出/重启）保留标记，
   await fsp.rm(home, { recursive: true, force: true });
 });
 
-test('地址模式 off（issue #268）：不拉 cloudflared、tunnel.start 被拒、切 off 停隧道、重启不自动恢复', async () => {
+test('地址模式 off（issue #268）：公网开关驱动开启/关闭，不拉 cloudflared，重启不自动恢复', async () => {
   const fsp = await import('node:fs/promises');
   const os = await import('node:os');
   const path = await import('node:path');
   const home = await fsp.mkdtemp(path.join(os.tmpdir(), 'dshp-off-'));
   const internals = stubInternals();
   let mode = 'off';
+  let offPublic = false;
   const service = createPocketService({
     dshPort: 3080,
     port: 3081,
     home,
     internals,
     getTunnelConfig: () => ({ mode, hostname: '', token: '' }),
+    getOffPublicEnabled: () => offPublic,
   });
   const conn = fakeCtxConnection();
   installPocketRpc({ connection: conn }, {
     service,
     getTunnelConfig: () => ({ mode, hostname: '', tokenSet: false }),
     setTunnelConfig: ({ mode: m }) => { mode = m; return { mode, hostname: '', tokenSet: false }; },
+    getOffPublicEnabled: () => offPublic,
+    setOffPublicEnabled: (on) => { offPublic = on === true; return offPublic; },
     log: { error() {}, warn() {} },
   });
   await service.startProxy();
 
-  // status 透出 off 模式
+  // status 透出 off 模式与开关默认关
   const s = await conn.handler(POCKET_ENDPOINTS.status, {});
   assert.equal(s.value.tunnelConfig.mode, 'off', 'status 反映 off 模式');
+  assert.equal(s.value.offPublicEnabled, false, '开关默认关');
 
-  // off 模式没有隧道可开：RPC 直接拒绝，cloudflared 不 spawn
-  const denied = await conn.handler(POCKET_ENDPOINTS.tunnelStart, { disclaimer: true });
-  assert.equal(denied.ok, false, 'off 模式拒绝开启隧道');
-  assert.match(denied.error.message, /不使用隧道/, '提示当前模式');
-  await assert.rejects(() => service.startTunnel(), /不使用隧道/, 'service 层同样拒绝');
+  // off 模式没有隧道可开：开启 = 打开公网开关，cloudflared 不 spawn
+  const denied = await conn.handler(POCKET_ENDPOINTS.tunnelStart, {});
+  assert.equal(denied.ok, false, '未勾选免责声明仍拒绝');
+  const on = await conn.handler(POCKET_ENDPOINTS.tunnelStart, { disclaimer: true });
+  assert.equal(on.ok, true, 'off 模式开启成功');
+  assert.equal(on.value.offPublicEnabled, true, '开关已打开');
+  assert.equal(on.value.tunnelRunning, false, '没有隧道在跑');
   assert.deepEqual(internals.started, [], '没有 spawn cloudflared');
+
+  // 关闭 = 开关置关
+  const off = await conn.handler(POCKET_ENDPOINTS.tunnelStop, {});
+  assert.equal(off.ok, true);
+  assert.equal(off.value.offPublicEnabled, false, '开关已关闭');
 
   // 残留的自动恢复标记也不拉起隧道，且标记被清掉
   const statePath = path.join(home, 'dsh-pocket', 'tunnel-auto.json');

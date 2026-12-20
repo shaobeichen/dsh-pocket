@@ -849,6 +849,57 @@ test('局域网访问总开关：关闭后拦截局域网 Host（403 提示页�
   }
 });
 
+test('off 模式公网访问开关（issue #268）：关闭后拦截公网 Host（403 提示页/JSON），loopback 与局域网不受影响', async () => {
+  const http = await import('node:http');
+  const up = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<html><body>dsh</body></html>');
+  });
+  await new Promise((r) => up.listen(0, '127.0.0.1', r));
+
+  let pubOn = true;
+  const proxy = await createPocketProxy({
+    port: 0, host: '127.0.0.1',
+    upstream: { host: '127.0.0.1', port: up.address().port },
+    publicAccessEnabled: () => pubOn,
+  });
+  const raw = (host, accept = 'text/html', path = '/') => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: proxy.port, path, headers: { Host: host, Accept: accept } }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+
+  try {
+    // 1) 开启：公网 Host 正常放行
+    const on = await raw('abc.trycloudflare.com');
+    assert.equal(on.status, 200, '开启时公网放行');
+
+    // 2) 关闭：公网 Host 被拦截（浏览器导航 → 403 提示页）
+    pubOn = false;
+    const off = await raw('abc.trycloudflare.com');
+    assert.equal(off.status, 403, '关闭时公网拒绝');
+    assert.ok(off.body.includes('公网访问已关闭'), '返回提示页');
+
+    // 3) 关闭：公网 API 路径 → 403 JSON
+    const offApi = await raw('abc.trycloudflare.com', 'application/json', '/api/hello');
+    assert.equal(offApi.status, 403, 'API 返回 403');
+    assert.equal(offApi.body, '{"error":"public-disabled"}', 'JSON 错误体');
+
+    // 4) 关闭：loopback 与局域网不受影响
+    const loop = await raw('127.0.0.1:3081');
+    assert.equal(loop.status, 200, 'loopback 放行');
+    const lan = await raw('192.168.1.50:3081');
+    assert.equal(lan.status, 200, '局域网放行');
+  } finally {
+    await proxy.close();
+    await new Promise((r) => up.close(r));
+  }
+});
+
 test('登录速率限制（issue #40 改进版 A）：单 IP 失败达阈值锁、429 + 提示；cf-connecting-ip 独立计数；成功清空；全局锁', async () => {
   const http = await import('node:http');
   const TOKEN = '12345678';

@@ -197,8 +197,6 @@ function PocketSettingsTab({ rpcCall, t }) {
   const [disclaimerChecked, setDisclaimerChecked] = useState(false);
 
   const doStartTunnel = async () => {
-    // 「不使用隧道」模式（issue #268）：开启按钮已隐藏，这里再拦一道
-    if (status?.tunnelConfig?.mode === 'off') return;
     // 命名隧道模式：Token/域名没配齐就不发起（服务端同样会拒绝）
     const cfg = status?.tunnelConfig;
     if (cfg?.mode === 'named' && (!cfg.hostname || !cfg.tokenSet)) {
@@ -388,6 +386,10 @@ function PocketSettingsTab({ rpcCall, t }) {
   const namedMode = tunnelModeView.mode === 'named';
   // 「不使用隧道」（issue #268）：不拉 cloudflared，公网入口交给用户自建反向代理
   const offMode = tunnelModeView.mode === 'off';
+  // 「开启公网访问 / 关闭公网」按钮状态（issue #268）：off 模式没有隧道地址，
+  // 改由服务端持久化的公网访问开关驱动；其余模式仍由隧道地址驱动——
+  // 按钮的交互和显示与原版完全一致（开→「关闭公网」，关→「开启公网访问」）。
+  const publicOn = Boolean(tunnelUrl) || (offMode && status?.offPublicEnabled === true);
   // 模式按钮选中态高亮：固定域名模式本身，或正在编辑固定域名配置，都视为「选中」
   const namedActive = namedMode || tunnelCfg !== null;
   // 后端错误消息统一为「中文 | English」混排；按当前界面语言只显示对应一半
@@ -543,20 +545,20 @@ function PocketSettingsTab({ rpcCall, t }) {
     h('div', { style: styles.block },
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         h('span', { style: { fontWeight: 600, fontSize: 13 } }, t('wanAccess')),
-        // 「开启公网访问」按钮任何模式下都保留（issue #268）：它的语义是开启公网访问，
-        // 隧道只是达成手段之一。off 模式点击不建隧道，只提示公网访问已经经自建
-        // 反向代理生效（代理对陌生域名的放行/密码校验与隧道状态无关）。
-        tunnelUrl
+        // 「开启公网访问」按钮状态跟随 publicOn（issue #268）：off 模式由公网访问
+        // 开关驱动、其余模式由隧道地址驱动；开→「关闭公网」、关→「开启公网访问」，
+        // 与原版交互一致。off 模式点击开启时服务端不建隧道，只放行自定义域名。
+        publicOn
           ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopTunnel'))
           // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
           // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
           : tunnelRestarting
             ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopReconnect'))
-            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: offMode ? () => showToast(t('offPublicToast')) : startTunnel, disabled: busy || tunnelStarting },
+            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
               busy || tunnelStarting ? t('opening') : t('enable')),
       ),
       offMode
-        ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t('offHint'))
+        ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? 'offOnHint' : 'offOffHint'))
         : tunnelRestarting
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-warn-primary,#b45309)' } },
           errText(tunnelStateDetail) || t('reconnecting'))
@@ -568,7 +570,7 @@ function PocketSettingsTab({ rpcCall, t }) {
         : tunnelPhase === 'error'
           ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' } },
             fmt(t, 'error', { detail: errText(tunnelStateDetail) || t('unknownError') }))
-          : (!tunnelUrl && !isDesktop ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t('wanOffHint')) : null),
+          : (!tunnelUrl && !offMode && !isDesktop ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t('wanOffHint')) : null),
       status
         ? h('div', null,
           tunnelUrl ? qrArea(status.tunnelQr, tunnelUrl, namedMode ? t('namedRunningHint') : t('wanHint'), t('qrFailed')) : null,
