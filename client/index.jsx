@@ -578,7 +578,9 @@ function PocketSettingsTab({ rpcCall, t }) {
             h('span', { style: { display: 'inline-flex', gap: 6 } },
               h('button', { style: modeBtnStyle(!namedActive && !offMode), onClick: (namedMode || offMode) ? switchToQuick : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeQuick')),
               h('button', { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? '', token: '', err: null }) }, t('modeNamed')),
-              h('button', { style: modeBtnStyle(offMode), onClick: (namedMode || offMode) ? switchToOff : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeOff')),
+              // off 按钮和另两个不同：任何模式下点它都应该能切过去（不像「随机域名」
+              // 在已选中时不可点——那样在 quick 模式下它就是颗死按钮）
+              h('button', { style: modeBtnStyle(offMode), onClick: offMode ? undefined : switchToOff }, t('modeOff')),
             ),
             h('div', { style: { marginTop: 6 } },
               // 刚保存固定域名但当前连接仍是随机域名：需关闭后重新开启才生效

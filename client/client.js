@@ -2942,7 +2942,9 @@ function PocketSettingsTab({ rpcCall, t }) {
             { style: { display: "inline-flex", gap: 6 } },
             (0, import_react2.createElement)("button", { style: modeBtnStyle(!namedActive && !offMode), onClick: namedMode || offMode ? switchToQuick : tunnelCfg ? () => setTunnelCfg(null) : void 0 }, t("modeQuick")),
             (0, import_react2.createElement)("button", { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? "", token: "", err: null }) }, t("modeNamed")),
-            (0, import_react2.createElement)("button", { style: modeBtnStyle(offMode), onClick: namedMode || offMode ? switchToOff : tunnelCfg ? () => setTunnelCfg(null) : void 0 }, t("modeOff"))
+            // off 按钮和另两个不同：任何模式下点它都应该能切过去（不像「随机域名」
+            // 在已选中时不可点——那样在 quick 模式下它就是颗死按钮）
+            (0, import_react2.createElement)("button", { style: modeBtnStyle(offMode), onClick: offMode ? void 0 : switchToOff }, t("modeOff"))
           ),
           (0, import_react2.createElement)(
             "div",
