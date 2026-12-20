@@ -1614,17 +1614,19 @@ test('失效的旧 dsh_pocket_token cookie 不能阻止 ?token= 补种新 cookie
 
 
 // ---------- issue #261：HTTPS 入口的 dsh_pocket_token 带 Secure ----------
-test('issue #261: isSecureRequest 按 x-forwarded-proto / 公网 Host 判定，局域网明文 http 不加 Secure', () => {
+test('issue #261 + #268: isSecureRequest 按 x-forwarded-proto / 实际协议判定，明文 http 一律不加 Secure', () => {
   assert.equal(isSecureRequest({ headers: {} }, 'lan:3081'), false, '局域网 IP → 不加 Secure');
   assert.equal(isSecureRequest({ headers: {} }, '127.0.0.1:3081'), false, '回环 → 不加 Secure');
   assert.equal(isSecureRequest({ headers: { 'x-forwarded-proto': 'https' } }, 'lan:3081'), true, '反代声明 https → 加 Secure');
   assert.equal(isSecureRequest({ headers: { 'x-forwarded-proto': 'http, https' } }, 'lan:3081'), false, '取第一个 proto');
-  assert.equal(isSecureRequest({ headers: {} }, 'abc.trycloudflare.com'), true, '公网域名 → 加 Secure');
+  assert.equal(isSecureRequest({ headers: { 'x-forwarded-proto': 'https' } }, 'abc.trycloudflare.com'), true, '公网域名 + 反代声明 https → 加 Secure');
+  assert.equal(isSecureRequest({ headers: {}, socket: { encrypted: true } }, 'abc.trycloudflare.com'), true, '公网域名 + 代理自身监听 TLS → 加 Secure');
+  assert.equal(isSecureRequest({ headers: {} }, 'abc.trycloudflare.com'), false, '公网域名但纯明文 http（自建反代未做 TLS）→ 不加 Secure（issue #268：加了浏览器丢 cookie、登录死循环）');
   assert.equal(isSecureRequest({ headers: {} }, '192.168.1.5:3081'), false, '纯 IP 局域网 → 不加');
 });
 
 
-test('issue #261: 公网 ?token= 种 cookie 带 Secure，局域网不带', async () => {
+test('issue #261 + #268: ?token= 种 cookie 仅浏览器侧 HTTPS 才带 Secure，公网明文 http 与局域网都不带', async () => {
   const http = await import('node:http');
   const TOKEN = 'pin12345';
   const SK = 'sess-key';
@@ -1638,15 +1640,17 @@ test('issue #261: 公网 ?token= 种 cookie 带 Secure，局域网不带', async
     upstream: { host: '127.0.0.1', port: up.address().port },
     auth: { getToken: () => TOKEN, isProtected: () => true, sessionKey: SK },
   });
-  const ask = (host) => new Promise((resolve, reject) => {
-    const req = http.request({ host: '127.0.0.1', port: proxy.port, path: `/?token=${TOKEN}`, headers: { Host: host, Accept: 'text/html' } }, (res) => {
+  const ask = (host, extraHeaders = {}) => new Promise((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: proxy.port, path: `/?token=${TOKEN}`, headers: { Host: host, Accept: 'text/html', ...extraHeaders } }, (res) => {
       res.resume(); res.on('end', () => resolve(res.headers['set-cookie'] ?? []));
     });
     req.on('error', reject); req.end();
   });
   try {
-    const publicCookie = (await ask('abc.trycloudflare.com')).join(';');
-    assert.match(publicCookie, /dsh_pocket_token=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+; Secure/, '公网带 Secure');
+    const publicHttps = (await ask('abc.trycloudflare.com', { 'x-forwarded-proto': 'https' })).join(';');
+    assert.match(publicHttps, /dsh_pocket_token=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\d+; Secure/, '公网 + https 声明 → Secure');
+    const publicPlain = (await ask('abc.trycloudflare.com')).join(';');
+    assert.doesNotMatch(publicPlain, /Secure/, '公网明文 http → 不带 Secure（否则浏览器丢弃 cookie、入口不可用）');
     const lanCookie = (await ask('192.168.1.5:3081')).join(';');
     assert.doesNotMatch(lanCookie, /Secure/, '局域网不带 Secure');
   } finally {
