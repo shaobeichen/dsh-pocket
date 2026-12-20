@@ -143,7 +143,18 @@ test('隧道模式（issue #66）：默认 quick，可切 named/quick，非法�
   assert.equal(tunnelMode(), 'named', '命名模式持久化');
   assert.equal(setTunnelMode('quick'), 'quick', '切回快速隧道');
   assert.equal(tunnelMode(), 'quick', '快速模式持久化');
-  assert.throws(() => setTunnelMode('other'), /quick 或 named/, '非法模式拒绝');
+  assert.throws(() => setTunnelMode('other'), /quick、named 或 off/, '非法模式拒绝');
+}));
+
+test('隧道模式 off（issue #268）：不使用隧道可持久化、可切回 quick', () => withHome(async () => {
+  const { tunnelMode, setTunnelMode, settingsPath } = await import('../lib/settings.mjs');
+  assert.equal(setTunnelMode('off'), 'off', '切换到不使用隧道');
+  assert.equal(tunnelMode(), 'off', 'off 模式持久化');
+  const raw = JSON.parse(readFileSync(settingsPath(), 'utf8'));
+  assert.equal(raw.tunnelMode, 'off', 'settings.json 记录 off');
+  assert.equal(setTunnelMode('quick'), 'quick', '切回随机域名');
+  assert.equal(tunnelMode(), 'quick', '切回后持久化');
+  assert.equal(JSON.parse(readFileSync(settingsPath(), 'utf8')).tunnelMode, undefined, 'quick 不写 tunnelMode 字段');
 }));
 
 test('Tunnel Token（issue #66）：设置/清除持久化；过短/非法字符拒绝', () => withHome(async () => {

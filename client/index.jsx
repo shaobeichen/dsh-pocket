@@ -197,6 +197,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   const [disclaimerChecked, setDisclaimerChecked] = useState(false);
 
   const doStartTunnel = async () => {
+    // 「不使用隧道」模式（issue #268）：开启按钮已隐藏，这里再拦一道
+    if (status?.tunnelConfig?.mode === 'off') return;
     // 命名隧道模式：Token/域名没配齐就不发起（服务端同样会拒绝）
     const cfg = status?.tunnelConfig;
     if (cfg?.mode === 'named' && (!cfg.hostname || !cfg.tokenSet)) {
@@ -239,7 +241,14 @@ function PocketSettingsTab({ rpcCall, t }) {
   // tunnelCfg：编辑态 { hostname, token, err } | null；token 输入留空 = 保持已存的 Token 不变
   const [tunnelCfg, setTunnelCfg] = useState(null);
   const switchToQuick = async () => {
+    setTunnelCfg(null);
     try { setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: 'quick' })); } catch (err) { setError(err.message); }
+  };
+  // 「不使用隧道」（issue #268）：自建反向代理的用户不需要 cloudflared。
+  // 切到 off 后服务端会停掉在跑的隧道并清掉自动恢复标记。
+  const switchToOff = async () => {
+    setTunnelCfg(null);
+    try { setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: 'off' })); } catch (err) { setError(err.message); }
   };
   const saveNamedTunnel = async () => {
     try {
@@ -377,6 +386,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   // 公网模式视图（issue #66）：{ mode, hostname, tokenSet }
   const tunnelModeView = status?.tunnelConfig ?? { mode: 'quick', hostname: '', tokenSet: false };
   const namedMode = tunnelModeView.mode === 'named';
+  // 「不使用隧道」（issue #268）：不拉 cloudflared，公网入口交给用户自建反向代理
+  const offMode = tunnelModeView.mode === 'off';
   // 模式按钮选中态高亮：固定域名模式本身，或正在编辑固定域名配置，都视为「选中」
   const namedActive = namedMode || tunnelCfg !== null;
   // 后端错误消息统一为「中文 | English」混排；按当前界面语言只显示对应一半
@@ -532,7 +543,9 @@ function PocketSettingsTab({ rpcCall, t }) {
     h('div', { style: styles.block },
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         h('span', { style: { fontWeight: 600, fontSize: 13 } }, t('wanAccess')),
-        tunnelUrl
+        offMode
+          ? null
+          : tunnelUrl
           ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopTunnel'))
           // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
           // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
@@ -541,7 +554,9 @@ function PocketSettingsTab({ rpcCall, t }) {
             : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
               busy || tunnelStarting ? t('opening') : t('enable')),
       ),
-      tunnelRestarting
+      offMode
+        ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t('offHint'))
+        : tunnelRestarting
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-warn-primary,#b45309)' } },
           errText(tunnelStateDetail) || t('reconnecting'))
         : tunnelStarting
@@ -561,8 +576,9 @@ function PocketSettingsTab({ rpcCall, t }) {
           // 地址模式行（随机/固定；固定域名选中或编辑时高亮）
           row(t('modeLabel'),
             h('span', { style: { display: 'inline-flex', gap: 6 } },
-              h('button', { style: modeBtnStyle(!namedActive), onClick: namedMode ? switchToQuick : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeQuick')),
+              h('button', { style: modeBtnStyle(!namedActive && !offMode), onClick: (namedMode || offMode) ? switchToQuick : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeQuick')),
               h('button', { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? '', token: '', err: null }) }, t('modeNamed')),
+              h('button', { style: modeBtnStyle(offMode), onClick: (namedMode || offMode) ? switchToOff : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeOff')),
             ),
             h('div', { style: { marginTop: 6 } },
               // 刚保存固定域名但当前连接仍是随机域名：需关闭后重新开启才生效
@@ -608,7 +624,9 @@ function PocketSettingsTab({ rpcCall, t }) {
             ),
           ),
           // 访问密码行：值 + 自定义（自定义输入态整体替换）
-          tunnelUrl && status.accessToken
+          // 「不使用隧道」（issue #268）：自建反向代理的域名同样走公网密码，
+          // 没有隧道时也要能看到/自定义这个密码，否则用户不知道输入什么。
+          (tunnelUrl || offMode) && status.accessToken
             ? row(t('pinLabel'),
               customPin?.which === 'public'
                 ? null
