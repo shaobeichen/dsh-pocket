@@ -543,15 +543,16 @@ function PocketSettingsTab({ rpcCall, t }) {
     h('div', { style: styles.block },
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         h('span', { style: { fontWeight: 600, fontSize: 13 } }, t('wanAccess')),
-        offMode
-          ? null
-          : tunnelUrl
+        // 「开启公网访问」按钮任何模式下都保留（issue #268）：它的语义是开启公网访问，
+        // 隧道只是达成手段之一。off 模式点击不建隧道，只提示公网访问已经经自建
+        // 反向代理生效（代理对陌生域名的放行/密码校验与隧道状态无关）。
+        tunnelUrl
           ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopTunnel'))
           // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
           // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
           : tunnelRestarting
             ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopReconnect'))
-            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
+            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: offMode ? () => showToast(t('offPublicToast')) : startTunnel, disabled: busy || tunnelStarting },
               busy || tunnelStarting ? t('opening') : t('enable')),
       ),
       offMode
