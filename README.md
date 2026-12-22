@@ -40,6 +40,23 @@ DSH Pocket 就是干这个的：**装上它，手机扫个码，就能实时看�
   <img src="docs/interface.jpg" alt="手机上的 DSH 界面" width="100%">
 </p>
 
+## ❤️ 赞助商
+
+> [想让你的品牌出现在这里？](mailto:shaobeichen@outlook.com) · 微信：**shaobeichen01**
+
+<details open>
+<summary>点击折叠</summary>
+
+感谢以下赞助商对 dsh-pocket 持续开发的支持：
+
+<!-- 新增赞助商：复制下方示例行，把 [LOGO] 换成 <img src="docs/sponsors/your-brand.png" alt="品牌名" width="96" height="96">，文案换成品牌简介与链接 -->
+
+| 赞助商 | 简介 |
+| --- | --- |
+| `[LOGO]` | **品牌名称**<br>一句话介绍（做什么、适合谁）。 **[了解更多 →](https://example.com)** |
+
+</details>
+
 ## ✨ 特性
 
 | 特性                    | 说明                                                                                                                                                                               |
