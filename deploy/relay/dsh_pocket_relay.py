@@ -380,7 +380,8 @@ async def proxy_http(request: web.Request) -> web.StreamResponse:
             if name.lower() in HOP_BY_HOP or name.lower() in connection:
                 continue
             response.headers.add(name, value)
-        response.headers["Referrer-Policy"] = "no-referrer"
+        # 保留同源登录表单的 Origin，同时阻止向外站发送 Referer。
+        response.headers["Referrer-Policy"] = "same-origin"
         await response.prepare(request)
         prepared = True
         while True:
