@@ -40,6 +40,47 @@ function stubInternals() {
   };
 }
 
+test('自建中继沿用公网隧道启停、二维码和状态接口', async (t) => {
+  const { mkdtemp, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const home = await mkdtemp(join(tmpdir(), 'dsh-pocket-relay-service-'));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const endpoint = 'https://relay.example.test:18444';
+  const relayToken = 'relay-test-key'.padEnd(32, '_');
+  const config = { mode: 'selfhosted', endpoint, relayToken };
+  const internals = stubInternals();
+  let stopped = false;
+  internals.startSelfHostedTunnel = async (options) => {
+    assert.equal(options.endpoint, endpoint);
+    assert.equal(options.relayToken, relayToken);
+    assert.equal(options.port, 3081);
+    assert.equal(service.isSelfHostedHost('relay.example.test:18444'), true);
+    return { url: endpoint, kill() { stopped = true; } };
+  };
+  const service = createPocketService({
+    dshPort: 3080, port: 3081, home, internals,
+    getTunnelConfig: () => config, healthCheckIntervalMs: 0,
+  });
+  try {
+    assert.equal(await service.startTunnel(), endpoint);
+    assert.deepEqual(internals.started, []);
+    const status = await service.status();
+    assert.equal(status.activeTunnelMode, 'selfhosted');
+    assert.equal(status.tunnelQr, `data:qr;${endpoint}`);
+    assert.equal(status.tunnelConfig.relayTokenSet, true);
+    assert.equal(JSON.stringify(status).includes(relayToken), false);
+    config.mode = 'quick';
+    assert.equal((await service.status()).activeTunnelMode, 'selfhosted');
+    service.stopTunnel();
+    assert.equal(stopped, true);
+    assert.equal(service.isSelfHostedHost('relay.example.test:18444'), false);
+    assert.equal((await service.status()).activeTunnelMode, null);
+  } finally {
+    await service.dispose();
+  }
+});
+
 /** 构造 networkInterfaces() 形状的最小接口表。 */
 function ifaces(entries) {
   return Object.fromEntries(entries.map(([name, ip]) => [name, [{ address: ip, family: 'IPv4', internal: false }]]));

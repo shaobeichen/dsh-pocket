@@ -108,6 +108,7 @@ function redactStatus(s) {
     lanIpOverride: s?.lanIpOverride ?? "",
     tunnelRunning: s?.tunnelRunning === true,
     tunnelUrl: s?.tunnelUrl ?? null,
+    activeTunnelMode: s?.activeTunnelMode ?? null,
     tunnelQr: s?.tunnelQr ?? null,
     tunnelState: s?.tunnelState ?? { phase: "idle" },
     // 就绪度快照（自愈排障用；只有计数/时间戳/错误文案，无敏感信息）
@@ -2119,7 +2120,7 @@ var zh2 = {
   "resetGo": "\u6062\u590D",
   "resetIntro": "\u8BBE\u7F6E\u641E\u51FA\u95EE\u9898\u65F6\u7684\u4E34\u65F6\u515C\u5E95\uFF1A\u6E05\u7A7A\u672C\u673A\u914D\u7F6E\u5E76\u91CD\u8BBE\u968F\u673A\u5BC6\u7801\uFF08DSH \u7684\u4F1A\u8BDD\u3001\u6A21\u578B\u3001\u63D2\u4EF6\u914D\u7F6E\u4E0D\u53D7\u5F71\u54CD\uFF09",
   "resetTitle": "\u26A0\uFE0F \u786E\u8BA4\u6062\u590D\u51FA\u5382\u8BBE\u7F6E\uFF1F",
-  "resetBody": "\u5C06\u6E05\u7A7A\u5E76\u6062\u590D\u9ED8\u8BA4\uFF1A\n\u2460 \u5F00\u5173\uFF1A\u5C40\u57DF\u7F51\u8BBF\u95EE=\u5F00\u3001\u8BBF\u95EE\u5BC6\u7801=\u5F00\u3001\u624B\u673A\u7AEF\u53F3\u8FB9\u680F=\u5F00\u3001\u5C40\u57DF\u7F51\u5730\u5740=\u81EA\u52A8\n\u2461 \u516C\u7F51\uFF1A\u6A21\u5F0F\u56DE\u5230\u968F\u673A\u57DF\u540D\uFF0C\u6E05\u7A7A Tunnel Token \u4E0E\u56FA\u5B9A\u57DF\u540D\uFF0C\u5E76\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684\u516C\u7F51\n\u2462 \u5BC6\u7801\uFF1A\u516C\u7F51\u548C\u5C40\u57DF\u7F51\u90FD\u6362\u6210\u65B0\u7684\u968F\u673A 8 \u4F4D\u5BC6\u7801\uFF08\u65E7\u5BC6\u7801\u7ACB\u5373\u4F5C\u5E9F\uFF0C\u624B\u673A\u9700\u91CD\u65B0\u8F93\u5165\uFF09\n\nDSH \u81EA\u8EAB\u7684\u4F1A\u8BDD\u3001\u6A21\u578B\u3001\u63D2\u4EF6\u914D\u7F6E\u4E0D\u53D7\u5F71\u54CD\uFF1B\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002",
+  "resetBody": "\u5C06\u6E05\u7A7A\u5E76\u6062\u590D\u9ED8\u8BA4\uFF1A\n\u2460 \u5F00\u5173\uFF1A\u5C40\u57DF\u7F51\u8BBF\u95EE=\u5F00\u3001\u8BBF\u95EE\u5BC6\u7801=\u5F00\u3001\u624B\u673A\u7AEF\u53F3\u8FB9\u680F=\u5F00\u3001\u5C40\u57DF\u7F51\u5730\u5740=\u81EA\u52A8\n\u2461 \u516C\u7F51\uFF1A\u6A21\u5F0F\u56DE\u5230\u968F\u673A\u57DF\u540D\uFF0C\u6E05\u7A7A Tunnel Token\u3001\u56FA\u5B9A\u57DF\u540D\u548C\u81EA\u5EFA\u670D\u52A1\u5668\u914D\u7F6E\uFF0C\u5E76\u5173\u95ED\u6B63\u5728\u8FD0\u884C\u7684\u516C\u7F51\n\u2462 \u5BC6\u7801\uFF1A\u516C\u7F51\u548C\u5C40\u57DF\u7F51\u90FD\u6362\u6210\u65B0\u7684\u968F\u673A 8 \u4F4D\u5BC6\u7801\uFF08\u65E7\u5BC6\u7801\u7ACB\u5373\u4F5C\u5E9F\uFF0C\u624B\u673A\u9700\u91CD\u65B0\u8F93\u5165\uFF09\n\nDSH \u81EA\u8EAB\u7684\u4F1A\u8BDD\u3001\u6A21\u578B\u3001\u63D2\u4EF6\u914D\u7F6E\u4E0D\u53D7\u5F71\u54CD\uFF1B\u6B64\u64CD\u4F5C\u4E0D\u53EF\u64A4\u9500\u3002",
   "resetConfirm": "\u786E\u8BA4\u6062\u590D",
   "resetDone": "\u2705 \u5DF2\u6062\u590D\u51FA\u5382\u8BBE\u7F6E\uFF1A\u8BBE\u7F6E\u5DF2\u6E05\u7A7A\uFF0C\u5BC6\u7801\u5DF2\u6362\u65B0\uFF08\u624B\u673A\u9700\u91CD\u65B0\u8F93\u5165\uFF09",
   "resetFailed": "\u274C \u6062\u590D\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5",
@@ -2142,10 +2143,10 @@ var zh2 = {
   "lanPinCustomValue": "\u{1F510} \u8BBF\u95EE\u5BC6\u7801\uFF1A{pin}\uFF08\u81EA\u5B9A\u4E49\uFF1B\u624B\u673A\u6253\u5F00\u9700\u8F93\u5165\uFF09",
   "refresh": "\u5237\u65B0",
   "customize": "\u81EA\u5B9A\u4E49",
-  "customizing": "\u65B0\u5BC6\u7801\uFF088\u201364 \u4F4D\uFF0C\u82F1\u6587\u5B57\u6BCD\u6216\u6570\u5B57\uFF09\uFF1A",
+  "customizing": "\u65B0\u5BC6\u7801\uFF088\u201364 \u4F4D\u82F1\u6587\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u82F1\u6587\u7B26\u53F7\uFF09\uFF1A",
   "save": "\u4FDD\u5B58",
   "cancel": "\u53D6\u6D88",
-  "pinInvalid": "\u5BC6\u7801\u5FC5\u987B\u662F 8\u201364 \u4F4D\u82F1\u6587\u5B57\u6BCD\u6216\u6570\u5B57",
+  "pinInvalid": "\u5BC6\u7801\u5FC5\u987B\u662F 8\u201364 \u4F4D\u82F1\u6587\u5B57\u6BCD\u3001\u6570\u5B57\u6216\u82F1\u6587\u7B26\u53F7\uFF0C\u4E0D\u80FD\u5305\u542B\u7A7A\u683C",
   "pinCustomHint": "\u81EA\u5B9A\u4E49\u540E\u5F00\u542F\u516C\u7F51\u4E0D\u518D\u81EA\u52A8\u6362\u65B0",
   "pinShow": "\u663E\u793A",
   "pinHide": "\u9690\u85CF",
@@ -2177,6 +2178,19 @@ var zh2 = {
   "namedNeedCfg": "\u8BF7\u5148\u586B\u5199\u56FA\u5B9A\u57DF\u540D\u4E0E Tunnel Token",
   "namedRunningHint": "\u56FA\u5B9A\u57DF\u540D\uFF08Cloudflare \u547D\u540D\u96A7\u9053\uFF09\u2014\u2014\u5730\u5740\u4E0D\u968F\u91CD\u542F\u53D8\u5316",
   "namedTakeEffect": "\u5DF2\u4FDD\u5B58\u56FA\u5B9A\u57DF\u540D\u914D\u7F6E\u2014\u2014\u9700\u5173\u95ED\u5E76\u91CD\u65B0\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u540E\u751F\u6548",
+  "modeSelfHosted": "\u81EA\u5EFA\u670D\u52A1\u5668\u8BBF\u95EE",
+  "relaySummary": "\u81EA\u5EFA\u670D\u52A1\u5668\uFF1A{endpoint} \xB7 \u63A5\u5165\u5BC6\u94A5{key}",
+  "relayKeySet": "\u5DF2\u914D\u7F6E",
+  "relayKeyMissing": "\u672A\u914D\u7F6E",
+  "relayEdit": "\u4FEE\u6539",
+  "relayPairingLabel": "\u7C98\u8D34\u4E91\u670D\u52A1\u5668\u7ED9\u51FA\u7684\u914D\u5BF9\u94FE\u63A5\uFF1A",
+  "relayPairingPlaceholder": "https://203.0.113.10:18444/#key=\u2026",
+  "relayHow": "\u9996\u6B21\u914D\u5BF9\u6216\u66F4\u6362\u670D\u52A1\u5668\u65F6\uFF0C\u7C98\u8D34\u4E91\u670D\u52A1\u5668\u63D0\u4F9B\u7684\u5B8C\u6574\u914D\u5BF9\u94FE\u63A5\u5E76\u4FDD\u5B58\u3002\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u540E\uFF0C\u7528\u624B\u673A\u6253\u5F00 HTTPS \u5730\u5740\u6216\u626B\u63CF\u4E8C\u7EF4\u7801\uFF0C\u518D\u8F93\u5165\u8BBF\u95EE\u5BC6\u7801\u3002",
+  "relaySecurity": "\u516C\u7F51\u5165\u53E3\u53EF\u88AB\u626B\u63CF\uFF0C\u8BF7\u8BBE\u7F6E\u81EA\u5B9A\u4E49\u5F3A\u5BC6\u7801\uFF1B\u914D\u5BF9\u94FE\u63A5\u91CC\u542B\u63A5\u5165\u5BC6\u94A5\uFF0C\u8BF7\u52FF\u53D1\u7ED9\u522B\u4EBA\u3002",
+  "relayNeedCfg": "\u8BF7\u5148\u7C98\u8D34\u4E91\u670D\u52A1\u5668\u7ED9\u51FA\u7684\u5B8C\u6574\u914D\u5BF9\u94FE\u63A5\u5E76\u4FDD\u5B58",
+  "relayRunningHint": "\u81EA\u5EFA\u670D\u52A1\u5668\uFF08\u56FA\u5B9A HTTPS \u5730\u5740\uFF09\u2014\u2014\u4EC5\u5728 DSH \u8FD0\u884C\u65F6\u53EF\u7528",
+  "relayTakeEffect": "\u5DF2\u4FDD\u5B58\u81EA\u5EFA\u670D\u52A1\u5668\u914D\u7F6E\u2014\u2014\u9700\u5173\u95ED\u5E76\u91CD\u65B0\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u540E\u751F\u6548",
+  "relayConnecting": "\u23F3 \u8FDE\u63A5\u81EA\u5EFA\u670D\u52A1\u5668\uFF08\u901A\u5E38\u51E0\u79D2\uFF09\xB7 \u5DF2\u7B49\u5F85 {s} \u79D2{suffix}",
   "disclaimerTitle": "\u26A0\uFE0F \u5B89\u5168\u514D\u8D23\u58F0\u660E",
   "disclaimerBody": "\u5F00\u542F\u516C\u7F51 = \u628A\u672C\u673A DSH\uFF08\u80FD\u6267\u884C\u4EE3\u7801\uFF09\u66B4\u9732\u5230\u4E92\u8054\u7F51\u3002\u4EFB\u4F55\u4EBA\u62FF\u5230\u516C\u7F51\u94FE\u63A5\u548C\u5BC6\u7801\uFF0C\u90FD\u80FD\u8BBF\u95EE\u751A\u81F3\u64CD\u4F5C\u4F60\u7684\u7535\u8111\u3002\u8BF7\u786E\u8BA4\uFF1A\u2460 \u4F7F\u7528\u81EA\u5B9A\u4E49\u5F3A\u5BC6\u7801\u6216\u59A5\u5584\u4FDD\u7BA1\u81EA\u52A8\u5BC6\u7801\uFF1B\u2461 \u7528\u5B8C\u7ACB\u5373\u300C\u5173\u95ED\u516C\u7F51\u300D\uFF1B\u2462 \u516C\u53F8/\u6D89\u5BC6\u7F51\u7EDC\u8BF7\u5148\u786E\u8BA4\u5408\u89C4\u3002",
   "disclaimerAgree": "\u6211\u5DF2\u77E5\u60C5\uFF0C\u540C\u610F\u5F00\u542F",
@@ -2245,10 +2259,10 @@ var en2 = {
   "lanPinCustomValue": "\u{1F510} PIN: {pin} (custom; required on the phone)",
   "refresh": "Refresh",
   "customize": "Customize",
-  "customizing": "New PIN (8\u201364 chars, letters/digits): ",
+  "customizing": "New PIN (8\u201364 ASCII letters, digits, or symbols): ",
   "save": "Save",
   "cancel": "Cancel",
-  "pinInvalid": "PIN must be 8\u201364 characters (letters and digits only)",
+  "pinInvalid": "PIN must be 8\u201364 ASCII letters, digits, or symbols, without spaces",
   "pinCustomHint": "custom PINs are not rotated on tunnel start",
   "pinShow": "Show",
   "pinHide": "Hide",
@@ -2280,6 +2294,19 @@ var en2 = {
   "namedNeedCfg": "Set the fixed domain and Tunnel Token first",
   "namedRunningHint": "Fixed domain (Cloudflare named tunnel) \u2014 the URL no longer changes on restart",
   "namedTakeEffect": "Fixed-domain config saved \u2014 turn public access off and on again to take effect",
+  "modeSelfHosted": "Self-hosted server",
+  "relaySummary": "Self-hosted server: {endpoint} \xB7 access key {key}",
+  "relayKeySet": "configured",
+  "relayKeyMissing": "not set",
+  "relayEdit": "Edit",
+  "relayPairingLabel": "Paste the pairing link printed by your server:",
+  "relayPairingPlaceholder": "https://203.0.113.10:18444/#key=\u2026",
+  "relayHow": "When pairing for the first time or changing servers, paste and save the full pairing link from your server. After enabling public access, open the HTTPS address or scan the QR code on your phone, then enter your access PIN.",
+  "relaySecurity": "A public endpoint can be scanned\u2014set a strong custom PIN. The pairing link contains the access key; do not share it.",
+  "relayNeedCfg": "Paste the complete pairing link printed by your server and save first",
+  "relayRunningHint": "Self-hosted server (fixed HTTPS URL) \u2014 available only while DSH runs",
+  "relayTakeEffect": "Self-hosted config saved \u2014 turn public access off and on again to take effect",
+  "relayConnecting": "\u23F3 Connecting to the self-hosted server (usually seconds) \xB7 waiting {s}s{suffix}",
   "disclaimerTitle": "\u26A0\uFE0F Security disclaimer",
   "disclaimerBody": "Enabling public access exposes this computer\u2019s DSH (which can execute code) to the internet. Anyone with the public link and PIN can reach \u2014 and operate \u2014 your computer. Please confirm: \u2460 use a strong custom PIN or keep the auto-generated one safe; \u2461 turn public access OFF as soon as you\u2019re done; \u2462 on a corporate/classified network, confirm compliance first.",
   "disclaimerAgree": "I understand and agree",
@@ -2348,10 +2375,10 @@ var ja2 = {
   "lanPinCustomValue": "\u{1F510} \u30A2\u30AF\u30BB\u30B9 PIN\uFF1A{pin}\uFF08\u30AB\u30B9\u30BF\u30E0\u3002\u30B9\u30DE\u30DB\u3092\u958B\u304F\u3068\u304D\u306B\u5FC5\u8981\u3067\u3059\uFF09",
   "refresh": "\u66F4\u65B0",
   "customize": "\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA",
-  "customizing": "\u65B0\u3057\u3044 PIN\uFF088\u301C64 \u6587\u5B57\u3001\u82F1\u5B57\u307E\u305F\u306F\u6570\u5B57\uFF09\uFF1A",
+  "customizing": "\u65B0\u3057\u3044 PIN\uFF088\u301C64 \u6587\u5B57\u306E\u534A\u89D2\u82F1\u6570\u5B57\u30FB\u8A18\u53F7\uFF09\uFF1A",
   "save": "\u4FDD\u5B58",
   "cancel": "\u30AD\u30E3\u30F3\u30BB\u30EB",
-  "pinInvalid": "PIN \u306F 8\u301C64 \u6587\u5B57\u306E\u82F1\u5B57\u307E\u305F\u306F\u6570\u5B57\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
+  "pinInvalid": "PIN \u306F\u7A7A\u767D\u3092\u542B\u307E\u306A\u3044 8\u301C64 \u6587\u5B57\u306E\u534A\u89D2\u82F1\u6570\u5B57\u30FB\u8A18\u53F7\u3067\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
   "pinCustomHint": "\u30AB\u30B9\u30BF\u30DE\u30A4\u30BA\u3059\u308B\u3068\u3001\u30D1\u30D6\u30EA\u30C3\u30AF\u958B\u59CB\u6642\u306B\u81EA\u52D5\u3067\u65B0\u3057\u3044 PIN \u306B\u306F\u306A\u308A\u307E\u305B\u3093",
   "pinShow": "\u8868\u793A",
   "pinHide": "\u975E\u8868\u793A",
@@ -2383,6 +2410,19 @@ var ja2 = {
   "namedNeedCfg": "\u5148\u306B\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\u3068 Tunnel Token \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044",
   "namedRunningHint": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\uFF08Cloudflare \u306E\u540D\u524D\u4ED8\u304D\u30C8\u30F3\u30CD\u30EB\uFF09\u2014\u2014 \u30A2\u30C9\u30EC\u30B9\u306F\u518D\u8D77\u52D5\u3057\u3066\u3082\u5909\u308F\u308A\u307E\u305B\u3093",
   "namedTakeEffect": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\u306E\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F \u2014 \u53CD\u6620\u3059\u308B\u306B\u306F\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u4E00\u5EA6\u30AA\u30D5\u306B\u3057\u3066\u304B\u3089\u518D\u5EA6\u30AA\u30F3\u306B\u3057\u3066\u304F\u3060\u3055\u3044",
+  "modeSelfHosted": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\u30A2\u30AF\u30BB\u30B9",
+  "relaySummary": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\uFF1A{endpoint} \xB7 \u63A5\u7D9A\u30AD\u30FC{key}",
+  "relayKeySet": "\u8A2D\u5B9A\u6E08\u307F",
+  "relayKeyMissing": "\u672A\u8A2D\u5B9A",
+  "relayEdit": "\u5909\u66F4",
+  "relayPairingLabel": "\u30B5\u30FC\u30D0\u30FC\u304C\u8868\u793A\u3057\u305F\u30DA\u30A2\u30EA\u30F3\u30B0\u30EA\u30F3\u30AF\u3092\u8CBC\u308A\u4ED8\u3051\uFF1A",
+  "relayPairingPlaceholder": "https://203.0.113.10:18444/#key=\u2026",
+  "relayHow": "\u521D\u56DE\u306E\u30DA\u30A2\u30EA\u30F3\u30B0\u3084\u30B5\u30FC\u30D0\u30FC\u5909\u66F4\u6642\u306F\u3001\u30B5\u30FC\u30D0\u30FC\u304C\u767A\u884C\u3057\u305F\u30DA\u30A2\u30EA\u30F3\u30B0\u30EA\u30F3\u30AF\u5168\u4F53\u3092\u8CBC\u308A\u4ED8\u3051\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u6709\u52B9\u306B\u3057\u305F\u5F8C\u3001\u30B9\u30DE\u30FC\u30C8\u30D5\u30A9\u30F3\u3067 HTTPS \u30A2\u30C9\u30EC\u30B9\u3092\u958B\u304F\u304B QR \u30B3\u30FC\u30C9\u3092\u8AAD\u307F\u53D6\u308A\u3001\u30A2\u30AF\u30BB\u30B9 PIN \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+  "relaySecurity": "\u516C\u958B\u30A8\u30F3\u30C9\u30DD\u30A4\u30F3\u30C8\u306F\u30B9\u30AD\u30E3\u30F3\u3055\u308C\u308B\u305F\u3081\u3001\u5F37\u529B\u306A\u30AB\u30B9\u30BF\u30E0 PIN \u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002\u30DA\u30A2\u30EA\u30F3\u30B0\u30EA\u30F3\u30AF\u306B\u306F\u63A5\u7D9A\u30AD\u30FC\u304C\u542B\u307E\u308C\u308B\u306E\u3067\u3001\u4ED6\u4EBA\u306B\u898B\u305B\u306A\u3044\u3067\u304F\u3060\u3055\u3044\u3002",
+  "relayNeedCfg": "\u30B5\u30FC\u30D0\u30FC\u304C\u8868\u793A\u3057\u305F\u30DA\u30A2\u30EA\u30F3\u30B0\u30EA\u30F3\u30AF\u5168\u4F53\u3092\u8CBC\u308A\u4ED8\u3051\u3066\u4FDD\u5B58\u3057\u3066\u304F\u3060\u3055\u3044",
+  "relayRunningHint": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\uFF08\u56FA\u5B9A HTTPS URL\uFF09\u2014 DSH \u306E\u5B9F\u884C\u4E2D\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059",
+  "relayTakeEffect": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\u306E\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F \u2014 \u53CD\u6620\u3059\u308B\u306B\u306F\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u4E00\u5EA6\u30AA\u30D5\u306B\u3057\u3066\u304B\u3089\u518D\u5EA6\u30AA\u30F3\u306B\u3057\u3066\u304F\u3060\u3055\u3044",
+  "relayConnecting": "\u23F3 \u81EA\u524D\u30B5\u30FC\u30D0\u30FC\u306B\u63A5\u7D9A\u4E2D\uFF08\u901A\u5E38\u6570\u79D2\uFF09\xB7 \u5F85\u6A5F {s} \u79D2{suffix}",
   "disclaimerTitle": "\u26A0\uFE0F \u30BB\u30AD\u30E5\u30EA\u30C6\u30A3\u514D\u8CAC\u4E8B\u9805",
   "disclaimerBody": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u6709\u52B9\u5316\u3059\u308B \uFF1D \u3053\u306E\u30DE\u30B7\u30F3\u306E DSH\uFF08\u30B3\u30FC\u30C9\u3092\u5B9F\u884C\u3067\u304D\u307E\u3059\uFF09\u3092\u30A4\u30F3\u30BF\u30FC\u30CD\u30C3\u30C8\u306B\u516C\u958B\u3059\u308B\u3053\u3068\u3067\u3059\u3002\u30D1\u30D6\u30EA\u30C3\u30AF\u30EA\u30F3\u30AF\u3068 PIN \u3092\u624B\u306B\u5165\u308C\u305F\u4EBA\u306F\u8AB0\u3067\u3082\u3001\u3042\u306A\u305F\u306E\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u306B\u30A2\u30AF\u30BB\u30B9\u3057\u3001\u64CD\u4F5C\u3067\u304D\u3066\u3057\u307E\u3044\u307E\u3059\u3002\u6B21\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A\u2460 \u5F37\u529B\u306A\u30AB\u30B9\u30BF\u30E0 PIN \u3092\u4F7F\u3046\u304B\u3001\u81EA\u52D5\u751F\u6210\u3055\u308C\u305F PIN \u3092\u5B89\u5168\u306B\u4FDD\u7BA1\u3059\u308B\u3002\u2461 \u4F7F\u3044\u7D42\u308F\u3063\u305F\u3089\u3059\u3050\u306B\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u3092\u505C\u6B62\u300D\u3059\u308B\u3002\u2462 \u4F1A\u793E\uFF0F\u6A5F\u5BC6\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u3067\u306F\u4E8B\u524D\u306B\u30B3\u30F3\u30D7\u30E9\u30A4\u30A2\u30F3\u30B9\u3092\u78BA\u8A8D\u3059\u308B\u3002",
   "disclaimerAgree": "\u5185\u5BB9\u3092\u7406\u89E3\u3057\u3001\u6709\u52B9\u5316\u306B\u540C\u610F\u3057\u307E\u3059",
@@ -2450,6 +2490,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   const [updateInfo, setUpdateInfo] = (0, import_react2.useState)(null);
   const [isDesktop, setIsDesktop] = (0, import_react2.useState)(false);
   const [now, setNow] = (0, import_react2.useState)(Date.now());
+  const [savingTunnelConfig, setSavingTunnelConfig] = (0, import_react2.useState)(false);
+  const tunnelConfigChange = (0, import_react2.useRef)({ pending: false });
   (0, import_react2.useEffect)(() => {
     const t2 = setInterval(() => setNow(Date.now()), 1e3);
     return () => clearInterval(t2);
@@ -2461,8 +2503,11 @@ function PocketSettingsTab({ rpcCall, t }) {
     return res.value;
   };
   const load = async () => {
+    const change = tunnelConfigChange.current;
+    if (change.pending) return;
     try {
       const s = await call(POCKET_ENDPOINTS.status, {});
+      if (change !== tunnelConfigChange.current) return;
       setStatus(s);
       applyMobileRightbarSetting(s.mobileRightbarEnabled);
       setTunnelState(s.tunnelState ?? null);
@@ -2558,6 +2603,10 @@ function PocketSettingsTab({ rpcCall, t }) {
       setTunnelState({ phase: "error", detail: t("namedNeedCfg"), startedAt: null });
       return;
     }
+    if (cfg?.mode === "selfhosted" && (!cfg.endpoint || !cfg.relayTokenSet)) {
+      setTunnelState({ phase: "error", detail: t("relayNeedCfg"), startedAt: null });
+      return;
+    }
     setBusy(true);
     setError(null);
     setTunnelState({ phase: "starting", detail: "\u6B63\u5728\u5F00\u542F\u2026", startedAt: Date.now() });
@@ -2585,24 +2634,53 @@ function PocketSettingsTab({ rpcCall, t }) {
     }
   };
   const [tunnelCfg, setTunnelCfg] = (0, import_react2.useState)(null);
-  const switchToQuick = async () => {
+  const [relayCfg, setRelayCfg] = (0, import_react2.useState)(null);
+  const updateTunnelConfig = async (payload) => {
+    if (tunnelConfigChange.current.pending) return null;
+    const change = { pending: true };
+    tunnelConfigChange.current = change;
+    setSavingTunnelConfig(true);
     try {
-      setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: "quick" }));
+      const next = await call(POCKET_ENDPOINTS.tunnelSetConfig, payload);
+      setStatus(next);
+      setTunnelState(next.tunnelState ?? null);
+      return next.tunnelConfig;
+    } finally {
+      change.pending = false;
+      setSavingTunnelConfig(false);
+    }
+  };
+  const switchTunnelMode = async (mode) => {
+    if (mode === tunnelModeView.mode) return;
+    setError(null);
+    try {
+      const cfg = await updateTunnelConfig({ mode });
+      if (!cfg) return;
+      setTunnelCfg(mode === "named" && (!cfg.hostname || !cfg.tokenSet) ? { hostname: cfg.hostname ?? "", token: "", err: null } : null);
+      setRelayCfg(mode === "selfhosted" && (!cfg.endpoint || !cfg.relayTokenSet) ? { pairing: "", err: null } : null);
     } catch (err) {
       setError(err.message);
     }
   };
   const saveNamedTunnel = async () => {
     try {
-      setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, {
+      const cfg = await updateTunnelConfig({
         mode: "named",
         hostname: tunnelCfg?.hostname ?? "",
         token: tunnelCfg?.token || void 0
         // 留空不覆盖已存 Token
-      }));
-      setTunnelCfg(null);
+      });
+      if (cfg) setTunnelCfg(null);
     } catch (err) {
       setTunnelCfg((c) => ({ ...c, err: err.message }));
+    }
+  };
+  const saveRelayTunnel = async () => {
+    try {
+      const cfg = await updateTunnelConfig({ mode: "selfhosted", pairing: relayCfg?.pairing ?? "" });
+      if (cfg) setRelayCfg(null);
+    } catch (err) {
+      setRelayCfg((c) => ({ ...c, err: err.message }));
     }
   };
   const [resetOpen, setResetOpen] = (0, import_react2.useState)(false);
@@ -2615,6 +2693,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       setStatus(next);
       applyMobileRightbarSetting(next.mobileRightbarEnabled);
       setTunnelCfg(null);
+      setRelayCfg(null);
       setCustomPin(null);
       setAdvOpen(false);
       showToast(t("resetDone"));
@@ -2696,7 +2775,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       maxLength: 64,
       value: customPin?.value ?? "",
       autoFocus: true,
-      onChange: (e) => setCustomPin((c) => ({ ...c, value: e.target.value.replace(/[^a-zA-Z0-9]/g, ""), err: null })),
+      onChange: (e) => setCustomPin((c) => ({ ...c, value: e.target.value, err: null })),
       onKeyDown: (e) => {
         if (e.key === "Enter") saveCustomPin(which);
         if (e.key === "Escape") setCustomPin(null);
@@ -2716,7 +2795,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   const tunnelStateStarted = tunnelState?.startedAt ?? null;
   const tunnelModeView = status?.tunnelConfig ?? { mode: "quick", hostname: "", tokenSet: false };
   const namedMode = tunnelModeView.mode === "named";
-  const namedActive = namedMode || tunnelCfg !== null;
+  const relayMode = tunnelModeView.mode === "selfhosted";
+  const activeTunnelMode = status?.activeTunnelMode ?? tunnelModeView.mode;
   const errText = (msg) => {
     const s = String(msg ?? "");
     const i = s.indexOf(" | ");
@@ -2740,6 +2820,15 @@ function PocketSettingsTab({ rpcCall, t }) {
     background: active ? "var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary,#4f6ef7))" : "var(--dsw-alias-bg-layer-1,#fff)",
     color: active ? "var(--dsw-alias-label-primary-foreground, #fff)" : "var(--dsw-alias-label-primary,inherit)"
   });
+  const modeButton = (mode, label) => {
+    const active = tunnelModeView.mode === mode;
+    return (0, import_react2.createElement)("button", {
+      style: modeBtnStyle(active),
+      "aria-pressed": active,
+      disabled: busy || savingTunnelConfig,
+      onClick: () => switchTunnelMode(mode)
+    }, t(label));
+  };
   const Switch = (on, onClick) => (0, import_react2.createElement)("button", {
     role: "switch",
     "aria-checked": !!on,
@@ -2892,9 +2981,9 @@ function PocketSettingsTab({ rpcCall, t }) {
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         (0, import_react2.createElement)("span", { style: { fontWeight: 600, fontSize: 13 } }, t("wanAccess")),
-        tunnelUrl ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
+        tunnelUrl ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel, disabled: savingTunnelConfig }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel, disabled: savingTunnelConfig }, t("stopReconnect")) : (0, import_react2.createElement)(
           "button",
-          { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
+          { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting || savingTunnelConfig },
           busy || tunnelStarting ? t("opening") : t("enable")
         )
       ),
@@ -2905,7 +2994,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       ) : tunnelStarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-label-secondary,#6b7280)" } },
-        tunnelPhase === "downloading" ? fmt(t, "downloading", { s: elapsed(tunnelStateStarted) }) : fmt(t, "connecting", { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t("slowHint") : "" })
+        tunnelPhase === "downloading" ? fmt(t, "downloading", { s: elapsed(tunnelStateStarted) }) : relayMode ? fmt(t, "relayConnecting", { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t("slowHint") : "" }) : fmt(t, "connecting", { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t("slowHint") : "" })
       ) : tunnelPhase === "error" ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" } },
@@ -2914,23 +3003,25 @@ function PocketSettingsTab({ rpcCall, t }) {
       status ? (0, import_react2.createElement)(
         "div",
         null,
-        tunnelUrl ? qrArea(status.tunnelQr, tunnelUrl, namedMode ? t("namedRunningHint") : t("wanHint"), t("qrFailed")) : null,
+        tunnelUrl ? qrArea(status.tunnelQr, tunnelUrl, activeTunnelMode === "named" ? t("namedRunningHint") : activeTunnelMode === "selfhosted" ? t("relayRunningHint") : t("wanHint"), t("qrFailed")) : null,
         // 防钓鱼 / 别收藏（issue #82）：公网链接仅本次有效、勿收藏提示
-        tunnelUrl ? (0, import_react2.createElement)("div", { style: { marginTop: 8, fontSize: 12, lineHeight: 1.5, borderLeft: "4px solid var(--dsw-alias-state-warn-primary,#b45309)", background: "var(--dsw-alias-bg-layer-2,#f3f4f6)", borderRadius: 8, padding: "8px 10px" } }, t("wanEphemeralWarn")) : null,
-        // 地址模式行（随机/固定；固定域名选中或编辑时高亮）
+        tunnelUrl && activeTunnelMode === "quick" ? (0, import_react2.createElement)("div", { style: { marginTop: 8, fontSize: 12, lineHeight: 1.5, borderLeft: "4px solid var(--dsw-alias-state-warn-primary,#b45309)", background: "var(--dsw-alias-bg-layer-2,#f3f4f6)", borderRadius: 8, padding: "8px 10px" } }, t("wanEphemeralWarn")) : null,
+        // 地址模式随已保存的设置高亮，表单只负责编辑当前模式。
         row(
           t("modeLabel"),
           (0, import_react2.createElement)(
             "span",
-            { style: { display: "inline-flex", gap: 6 } },
-            (0, import_react2.createElement)("button", { style: modeBtnStyle(!namedActive), onClick: namedMode ? switchToQuick : tunnelCfg ? () => setTunnelCfg(null) : void 0 }, t("modeQuick")),
-            (0, import_react2.createElement)("button", { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? "", token: "", err: null }) }, t("modeNamed"))
+            { style: { display: "inline-flex", gap: 6, flexWrap: "wrap" } },
+            modeButton("quick", "modeQuick"),
+            modeButton("named", "modeNamed"),
+            modeButton("selfhosted", "modeSelfHosted")
           ),
           (0, import_react2.createElement)(
             "div",
             { style: { marginTop: 6 } },
-            // 刚保存固定域名但当前连接仍是随机域名：需关闭后重新开启才生效
-            namedMode && /trycloudflare\.com/i.test(tunnelUrl ?? "") ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("namedTakeEffect")) : null,
+            // 同一模式下修改地址，现有连接使用原地址直至下次开启。
+            relayMode && tunnelUrl && tunnelUrl !== tunnelModeView.endpoint ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("relayTakeEffect")) : null,
+            namedMode && tunnelUrl && tunnelUrl !== `https://${tunnelModeView.hostname}` ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("namedTakeEffect")) : null,
             // 固定域名：已保存摘要 + 修改入口（非编辑态）
             namedMode && !tunnelCfg ? (0, import_react2.createElement)(
               "div",
@@ -2941,7 +3032,7 @@ function PocketSettingsTab({ rpcCall, t }) {
               !tunnelModeView.tokenSet || !tunnelModeView.hostname ? (0, import_react2.createElement)("div", { style: { marginTop: 2, color: "var(--dsw-alias-state-error-primary,#dc2626)" } }, t("namedNeedCfg")) : null
             ) : null,
             // 固定域名：编辑表单（域名 + Tunnel Token，Token 留空保持不变）
-            tunnelCfg ? (0, import_react2.createElement)(
+            namedMode && tunnelCfg ? (0, import_react2.createElement)(
               "div",
               { style: { marginTop: 6, fontSize: 12, color: "var(--dsw-alias-label-secondary,#6b7280)", lineHeight: 1.6 } },
               (0, import_react2.createElement)(
@@ -2978,12 +3069,54 @@ function PocketSettingsTab({ rpcCall, t }) {
               (0, import_react2.createElement)(
                 "div",
                 { style: { marginTop: 6, display: "flex", gap: 8 } },
-                (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12 }, onClick: saveNamedTunnel }, t("save")),
+                (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12 }, onClick: saveNamedTunnel, disabled: savingTunnelConfig }, t("save")),
                 (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12 }, onClick: () => setTunnelCfg(null) }, t("cancel"))
               ),
               (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 6 } }, t("namedHow")),
               (0, import_react2.createElement)("div", { style: { marginTop: 2, fontSize: 11, color: "var(--dsw-alias-state-warn-primary,#b45309)", lineHeight: 1.5 } }, t("namedSecurity")),
               tunnelCfg.err ? (0, import_react2.createElement)("div", { style: { color: "var(--dsw-alias-state-error-primary,#dc2626)", marginTop: 4 } }, errText(tunnelCfg.err)) : null
+            ) : null,
+            // 自建服务器访问：已保存摘要 + 修改入口（非编辑态）
+            relayMode && !relayCfg ? (0, import_react2.createElement)(
+              "div",
+              { style: { ...styles.muted } },
+              fmt(t, "relaySummary", { endpoint: tunnelModeView.endpoint || "\u2014", key: tunnelModeView.relayTokenSet ? t("relayKeySet") : t("relayKeyMissing") }),
+              (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12, marginLeft: 8 }, onClick: () => setRelayCfg({ pairing: "", err: null }) }, t("relayEdit")),
+              (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 4 } }, t("relayHow")),
+              !tunnelModeView.endpoint || !tunnelModeView.relayTokenSet ? (0, import_react2.createElement)("div", { style: { marginTop: 2, color: "var(--dsw-alias-state-error-primary,#dc2626)" } }, t("relayNeedCfg")) : null
+            ) : null,
+            // 自建服务器：一个输入框粘贴云服务器的配对链接，自动解析地址和接入密钥。
+            relayMode && relayCfg ? (0, import_react2.createElement)(
+              "div",
+              { style: { marginTop: 6, fontSize: 12, color: "var(--dsw-alias-label-secondary,#6b7280)", lineHeight: 1.6 } },
+              (0, import_react2.createElement)(
+                "div",
+                null,
+                t("relayPairingLabel"),
+                (0, import_react2.createElement)("input", {
+                  style: { margin: "4px 0 0 6px", padding: "4px 8px", fontSize: 13, border: "1px solid var(--dsw-alias-border-l2,#d1d5db)", borderRadius: 6, outline: "none", width: 380, maxWidth: "100%", fontFamily: "ui-monospace,Menlo,monospace" },
+                  type: "password",
+                  placeholder: t("relayPairingPlaceholder"),
+                  value: relayCfg.pairing ?? "",
+                  autoFocus: true,
+                  autoComplete: "off",
+                  spellCheck: false,
+                  onChange: (e) => setRelayCfg((c) => ({ ...c, pairing: e.target.value.trim(), err: null })),
+                  onKeyDown: (e) => {
+                    if (e.key === "Enter") saveRelayTunnel();
+                    if (e.key === "Escape") setRelayCfg(null);
+                  }
+                })
+              ),
+              (0, import_react2.createElement)(
+                "div",
+                { style: { marginTop: 6, display: "flex", gap: 8 } },
+                (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12 }, onClick: saveRelayTunnel, disabled: savingTunnelConfig }, t("save")),
+                (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 26, padding: "0 10px", fontSize: 12 }, onClick: () => setRelayCfg(null) }, t("cancel"))
+              ),
+              (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 6 } }, t("relayHow")),
+              (0, import_react2.createElement)("div", { style: { marginTop: 2, fontSize: 11, color: "var(--dsw-alias-state-warn-primary,#b45309)", lineHeight: 1.5 } }, t("relaySecurity")),
+              relayCfg.err ? (0, import_react2.createElement)("div", { style: { color: "var(--dsw-alias-state-error-primary,#dc2626)", marginTop: 4 } }, errText(relayCfg.err)) : null
             ) : null
           )
         ),
@@ -3001,7 +3134,7 @@ function PocketSettingsTab({ rpcCall, t }) {
             { style: { marginTop: 6 } },
             customPin?.which === "public" ? customPinRow("public") : null,
             status?.publicPinCustom ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("pinCustomHint")) : null,
-            namedMode ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("namedSecurity")) : null
+            namedMode ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("namedSecurity")) : relayMode ? (0, import_react2.createElement)("div", { style: { ...styles.warn } }, t("relaySecurity")) : null
           )
         ) : null
       ) : null
