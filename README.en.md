@@ -4,7 +4,7 @@
 
 <h1 align="center">DSH Pocket</h1>
 
-<p align="center"><a href="README.en.md">English</a> | <a href="README.md">中文</a></p>
+<p align="center"><a href="README.en.md">English</a> | <a href="README.md">中文</a> | <a href="README.ja.md">日本語</a></p>
 
 <p align="center"><a href="https://trendshift.io/repositories/166736?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-166736" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/166736/daily?language=JavaScript" alt="shaobeichen%2Fdsh-pocket | Trendshift" width="250" height="55"/></a></p>
 
@@ -39,6 +39,23 @@ What it looks like — the phone shows the exact same UI as your computer, live:
 <p align="center">
   <img src="docs/interface.jpg" alt="DSH UI on the phone" width="100%">
 </p>
+
+## ❤️ Sponsors
+
+> [Want your brand here?](mailto:shaobeichen@outlook.com) · WeChat: **shaobeichen01**
+
+<details open>
+<summary>Click to collapse</summary>
+
+Thanks to the following sponsors for supporting the continued development of dsh-pocket:
+
+<!-- To add a sponsor: copy the example row below, replace [LOGO] with <img src="docs/sponsors/your-brand.png" alt="Brand" width="96" height="96">, and fill in the brand intro and link -->
+
+| Sponsor | About |
+| --- | --- |
+| `[LOGO]` | **Brand name**<br>One-line intro (what you do, who it's for). **[Learn more →](https://example.com)** |
+
+</details>
 
 ## ✨ Features
 
