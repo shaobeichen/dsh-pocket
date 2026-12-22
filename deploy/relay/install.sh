@@ -328,7 +328,9 @@ if ! "$VENV/bin/python" -c 'import aiohttp' >/dev/null 2>&1 || [ ! -x "$VENV/bin
   echo "[2/6] 创建隔离 Python 环境并安装 aiohttp + Certbot..."
   install -d -m 0755 "$APP_DIR"
   if [ ! -x "$VENV/bin/python" ]; then python3 -m venv "$VENV"; fi
-  PIP_CONFIG_FILE=/dev/null "$VENV/bin/pip" --isolated install --disable-pip-version-check -q --index-url https://pypi.org/simple 'aiohttp>=3.9,<4' 'certbot>=5.4,<6'
+  echo "正在从 PyPI 下载并安装 Python 依赖..."
+  PIP_CONFIG_FILE=/dev/null "$VENV/bin/pip" --isolated install --disable-pip-version-check \
+    --progress-bar on --index-url https://pypi.org/simple 'aiohttp>=3.9,<4' 'certbot>=5.4,<6'
 else
   echo "[2/6] 复用已有 Python 环境（aiohttp + Certbot）"
 fi
