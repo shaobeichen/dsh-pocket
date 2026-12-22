@@ -77,6 +77,37 @@ fail() {
   exit 1
 }
 
+# 检查四段十进制数字及每段的取值范围。
+valid_ipv4() {
+  local address="$1" octet
+  local -a octets
+  [[ "$address" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+  IFS=. read -r -a octets <<< "$address"
+  for octet in "${octets[@]}"; do
+    (( 10#$octet <= 255 )) || return 1
+  done
+}
+
+# 按顺序查询，首次拿到有效地址就结束。
+detect_public_ipv4() {
+  local endpoint address
+  command -v curl >/dev/null || return 1
+  for endpoint in \
+    'https://api.ipify.org' \
+    'https://ifconfig.me/ip' \
+    'https://checkip.amazonaws.com'
+  do
+    if address="$(curl -q -4 -fsS --max-time 8 "$endpoint" 2>/dev/null)"; then
+      address="${address%$'\r'}"
+      if valid_ipv4 "$address"; then
+        printf '%s\n' "$address"
+        return 0
+      fi
+    fi
+  done
+  return 1
+}
+
 valid_relay_token() {
   local token="$1"
   [[ ${#token} -ge 32 && ${#token} -le 256 && "$token" =~ ^[A-Za-z0-9_-]+$ ]]
@@ -276,18 +307,9 @@ fi
 PORT="${PORT:-18444}"
 
 if [ -z "$IP" ]; then
-  if command -v curl >/dev/null 2>&1; then
-    IP="$(curl -4 -fsS -m 8 https://api.ipify.org 2>/dev/null || true)"
-  fi
+  IP="$(detect_public_ipv4)" || fail '无法自动获取有效的公网 IPv4，请重新运行安装命令并传入 --ip 你的公网IPv4。'
 fi
-if ! [[ "$IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
-  echo "无法确定有效的公网 IPv4，请显式传入：sudo bash install.sh --ip 你的公网IP" >&2
-  exit 1
-fi
-IFS=. read -r -a octets <<< "$IP"
-for octet in "${octets[@]}"; do
-  if [ $((10#$octet)) -gt 255 ]; then echo "公网 IP 格式不对：$IP" >&2; exit 1; fi
-done
+valid_ipv4 "$IP" || fail "公网 IP 格式不对：$IP"
 if ! [[ "$PORT" =~ ^[0-9]{1,5}$ ]]; then echo "端口必须是数字：$PORT" >&2; exit 1; fi
 PORT=$((10#$PORT))
 if [ "$PORT" -lt 1024 ] || [ "$PORT" -gt 65535 ] || [ "$PORT" -eq 80 ]; then
