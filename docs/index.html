@@ -36,11 +36,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.9);backdrop
 .btn-gh{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2);transition:.18s;white-space:nowrap}
 .btn-gh:hover{border-color:var(--gold);color:var(--gold-d)}
 
-/* 首屏：KLineChart 式居中排版 + 淡金网格与波形 */
-.hero{position:relative;background:var(--bg);padding:92px 0 76px;overflow:hidden;text-align:center}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(215,190,145,.13) 1px,transparent 1px),linear-gradient(to bottom,rgba(215,190,145,.13) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 78% 90% at 50% 45%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 78% 90% at 50% 45%,#000 30%,transparent 100%);pointer-events:none}
-.hero-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
-.hero .wrap{position:relative;z-index:1}
+/* 首屏：纯留白居中排版 */
+.hero{position:relative;background:var(--bg);padding:104px 0 80px;text-align:center}
+.hero .wrap{position:relative}
 .hero .brand-name{color:var(--gold);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
 h1{font-size:clamp(38px,5.2vw,58px);line-height:1.2;letter-spacing:-.035em;font-weight:800;color:var(--ink)}
 .hero .lead{margin:20px auto 0;max-width:760px;font-size:16.5px;color:var(--muted);line-height:1.75}
@@ -169,34 +167,6 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-siz
 
 <main id="top">
   <section class="hero">
-    <svg class="hero-art" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#f5a623" stop-opacity=".26"/>
-          <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <!-- 左侧淡金波形与细竖线，呼应 KLineChart 首屏两侧装饰 -->
-      <path d="M0 300 C 90 250, 160 360, 250 330 S 400 440, 520 470 L 520 640 L 0 640 Z" fill="url(#wg)"/>
-      <path d="M0 300 C 90 250, 160 360, 250 330 S 400 440, 520 470" fill="none" stroke="#f5a623" stroke-opacity=".38" stroke-width="1.4"/>
-      <g fill="none" stroke="#f5a623" stroke-opacity=".45" stroke-width="1.2">
-        <path d="M46 240v58M46 252h14v34H46z"/><path d="M78 218v68M78 234h14v36H78z"/>
-        <path d="M110 248v52M110 258h14v28H110z"/><path d="M142 226v62M142 240h14v34H142z"/>
-        <path d="M174 256v48M174 264h14v26H174z"/><path d="M206 238v58M206 250h14v32H206z"/>
-        <path d="M238 262v44M238 270h14v24H238z"/><path d="M270 246v54M270 256h14v30H270z"/>
-        <path d="M302 268v44M302 276h14v24H302z"/><path d="M334 252v48M334 260h14v28H334z"/>
-      </g>
-      <!-- 右侧镜像 -->
-      <path d="M1440 300 C 1350 250, 1280 360, 1190 330 S 1040 440, 920 470 L 920 640 L 1440 640 Z" fill="url(#wg)"/>
-      <path d="M1440 300 C 1350 250, 1280 360, 1190 330 S 1040 440, 920 470" fill="none" stroke="#f5a623" stroke-opacity=".38" stroke-width="1.4"/>
-      <g fill="none" stroke="#f5a623" stroke-opacity=".45" stroke-width="1.2">
-        <path d="M1394 240v58M1380 252h14v34h-14z"/><path d="M1362 218v68M1348 234h14v36h-14z"/>
-        <path d="M1330 248v52M1316 258h14v28h-14z"/><path d="M1298 226v62M1284 240h14v34h-14z"/>
-        <path d="M1266 256v48M1252 264h14v26h-14z"/><path d="M1234 238v58M1220 250h14v32h-14z"/>
-        <path d="M1202 262v44M1188 270h14v24h-14z"/><path d="M1170 246v54M1156 256h14v30h-14z"/>
-        <path d="M1138 268v44M1124 276h14v24h-14z"/><path d="M1106 252v48M1092 260h14v28h-14z"/>
-      </g>
-    </svg>
     <div class="wrap">
       <div class="brand-name">DSH Pocket</div>
       <h1 data-i18n="hero.title"></h1>
