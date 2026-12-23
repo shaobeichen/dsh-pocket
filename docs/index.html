@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH Pocket — 把 DeepSeek Harness 装进口袋</title>
+<meta name="description" content="一个包、一个设置页，手机扫码即实时同步访问电脑上的 DeepSeek Harness（局域网 + 公网，实时同屏）。">
+<link rel="icon" href="https://github.com/shaobeichen/dsh-pocket/raw/main/docs/banner.jpg">
+<style>
+:root{
+  --bg:#080b14;--bg2:#0d1220;--card:#121829;--card2:#161d32;
+  --line:rgba(255,255,255,.09);--line2:rgba(124,140,255,.35);
+  --text:#eef1ff;--muted:#9aa4c4;--dim:#6f7a9c;
+  --accent:#4d6bfe;--accent2:#8b5cf6;--cyan:#38d9c0;
+  --grad:linear-gradient(135deg,#4d6bfe 0%,#8b5cf6 100%);
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* 背景光晕 */
+.glow{position:fixed;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(110px);opacity:.28}
+.glow.a{width:560px;height:560px;top:-220px;left:-140px;background:#4d6bfe}
+.glow.b{width:480px;height:480px;top:120px;right:-180px;background:#8b5cf6}
+.glow.c{width:420px;height:420px;bottom:-180px;left:40%;background:#38d9c0;opacity:.12}
+
+/* 导航 */
+header{position:sticky;top:0;z-index:50;background:rgba(8,11,20,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
+.brand .mark{width:32px;height:32px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-size:17px;box-shadow:0 6px 20px rgba(77,107,254,.4)}
+.brand small{color:var(--dim);font-weight:500;font-size:12px;margin-left:2px}
+.nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.lang button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;transition:.2s}
+.lang button:hover{color:var(--text)}
+.lang button.on{background:var(--grad);color:#fff;font-weight:600}
+.btn-gh{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn-gh:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-1px)}
+
+/* Hero */
+.hero{padding:86px 0 74px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(77,107,254,.12);border:1px solid rgba(77,107,254,.28);color:#b9c6ff;font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;margin-bottom:24px}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+h1{font-size:clamp(38px,5vw,58px);line-height:1.16;letter-spacing:-.03em;font-weight:800}
+h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{margin:22px 0 32px;font-size:17px;color:var(--muted);max-width:520px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-size:15px;font-weight:700;transition:.2s;cursor:pointer}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 12px 32px rgba(77,107,254,.38)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(77,107,254,.52)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--line2);background:var(--card2)}
+.stats{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line);flex-wrap:wrap}
+.stat strong{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--dim)}
+.device{position:relative;display:flex;align-items:center;perspective:1200px}
+.device::before{content:"";position:absolute;inset:12% 4% 6%;background:var(--grad);border-radius:40px;filter:blur(60px);opacity:.35}
+.showcase{position:relative;width:100%;border-radius:18px;padding:8px;background:linear-gradient(160deg,#39446e,#171d32 45%,#2c3559);box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.1);transform:rotateY(-6deg) rotateX(2deg);transition:.45s}
+.showcase:hover{transform:rotateY(0) rotateX(0) translateY(-6px)}
+.showcase img{border-radius:12px;width:100%;background:#0e1322}
+.float-tag{position:absolute;background:rgba(18,24,41,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.float-tag.t1{top:-4%;right:-4%;animation:float 5s ease-in-out infinite}
+.float-tag.t2{bottom:-4%;left:-4%;animation:float 6s ease-in-out infinite 1s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* 通用区块 */
+section{padding:78px 0}
+.sec-head{margin-bottom:42px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(27px,3.4vw,38px);letter-spacing:-.025em;line-height:1.25;font-weight:800}
+.sec-head p{color:var(--muted);margin-top:12px;max-width:640px;font-size:15px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:.25s}
+.card:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-3px)}
+.card .ico{width:42px;height:42px;border-radius:11px;background:rgba(77,107,254,.14);display:grid;place-items:center;font-size:20px;margin-bottom:16px}
+.card h3{font-size:16px;font-weight:700;margin-bottom:8px}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* 快速开始 */
+.start{background:linear-gradient(180deg,var(--bg2),var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.steps{display:flex;flex-direction:column;gap:16px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.step-top{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:14px;font-weight:700}
+.step-num{width:24px;height:24px;border-radius:7px;background:var(--grad);display:grid;place-items:center;font-size:12px;color:#fff}
+.code{position:relative;background:#070a12;border:1px solid var(--line);border-radius:10px;padding:13px 46px 13px 15px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#c6d4ff;overflow-x:auto;white-space:nowrap}
+.copy{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.06);border:0;color:var(--muted);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit}
+.copy:hover{color:#fff;background:rgba(255,255,255,.14)}
+.shot{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.shot img{width:100%}
+.shot-cap{padding:12px 16px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
+.note{margin-top:18px;font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding-left:14px}
+
+/* 赞助 */
+.sponsor{position:relative}
+.sponsor-box{background:linear-gradient(150deg,rgba(77,107,254,.09),rgba(139,92,246,.05) 55%,transparent),var(--card);border:1px solid var(--line2);border-radius:24px;padding:clamp(26px,4vw,48px);box-shadow:var(--shadow)}
+.sponsor-intro{max-width:700px;color:var(--muted);font-size:15px;margin-top:14px}
+.sub-h{font-size:19px;font-weight:800;margin:40px 0 18px;display:flex;align-items:center;gap:10px}
+.sub-h::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--grad)}
+.tier{position:relative}
+.tier .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--cyan);background:rgba(56,217,192,.1);border:1px solid rgba(56,217,192,.25);border-radius:999px;padding:2px 9px;margin-bottom:10px}
+.boundaries{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.boundaries ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.boundaries li{font-size:13.5px;color:var(--muted);padding-left:22px;position:relative}
+.boundaries li::before{content:"✕";position:absolute;left:0;color:#f87171;font-weight:800}
+.boundaries li strong{color:var(--text)}
+.contact{margin-top:24px;background:var(--grad);border-radius:16px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.contact h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.contact p{font-size:13.5px;color:rgba(255,255,255,.85);max-width:620px}
+.contact .ways{display:flex;gap:10px;flex-wrap:wrap}
+.contact a.way{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
+.contact a.way:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+
+footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:13px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.foot a:hover{color:var(--text)}
+
+.reveal{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .hero-grid,.start-grid{grid-template-columns:1fr;gap:38px}
+  .hero{padding-top:56px}
+  .device{order:-1}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .boundaries ul{grid-template-columns:1fr}
+  .float-tag.t1{right:0}.float-tag.t2{left:0}
+}
+@media(max-width:560px){
+  .grid-4{grid-template-columns:1fr}
+  .brand small{display:none}
+  .btn-gh span{display:none}
+  .btn-gh{padding:8px 11px}
+  .lang button{padding:5px 7px}
+  section{padding:58px 0}
+}
+</style>
+</head>
+<body>
+<div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark">📱</span>DSH Pocket <small>v2.13</small></a>
+    <nav class="nav-links">
+      <a href="#features" data-i18n="nav.features"></a>
+      <a href="#start" data-i18n="nav.start"></a>
+      <a href="#sponsor" data-i18n="nav.sponsor"></a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang" id="lang">
+        <button data-lang="zh" class="on">中文</button>
+        <button data-lang="en">English</button>
+        <button data-lang="ja">日本語</button>
+      </div>
+      <a class="btn-gh" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">★ <span>GitHub</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="pill"><span class="dot"></span><span data-i18n="hero.pill"></span></div>
+        <h1 data-i18n="hero.title"></h1>
+        <p class="lead" data-i18n="hero.lead"></p>
+        <div class="cta">
+          <a class="btn primary" href="#start" data-i18n="hero.cta1"></a>
+          <a class="btn ghost" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener" data-i18n="hero.cta2"></a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong>3.3k+</strong><span>GitHub Stars</span></div>
+          <div class="stat"><strong>GPL-2.0</strong><span data-i18n="hero.license"></span></div>
+          <div class="stat"><strong>0</strong><span data-i18n="hero.server"></span></div>
+        </div>
+      </div>
+      <div class="device">
+        <div class="showcase"><img src="interface.jpg" alt="DSH Pocket mobile interface"></div>
+        <div class="float-tag t1">📶 <span data-i18n="hero.tag1"></span></div>
+        <div class="float-tag t2">⚡ <span data-i18n="hero.tag2"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow" data-i18n="why.eyebrow"></div>
+        <h2 data-i18n="why.title"></h2>
+        <p data-i18n="why.lead"></p>
+      </div>
+      <div class="grid-3" id="scenes"></div>
+    </div>
+  </section>
+
+  <section id="features-list" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow" data-i18n="feat.eyebrow"></div>
+        <h2 data-i18n="feat.title"></h2>
+      </div>
+      <div class="grid-4" id="features-grid"></div>
+    </div>
+  </section>
+
+  <section class="start" id="start">
+    <div class="wrap start-grid">
+      <div class="reveal">
+        <div class="eyebrow" data-i18n="start.eyebrow"></div>
+        <h2 data-i18n="start.title"></h2>
+        <p style="color:var(--muted);margin-top:12px;font-size:15px" data-i18n="start.lead"></p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-top"><span class="step-num">1</span><span data-i18n="start.s1"></span></div>
+            <div class="code"><code>dsh plugin --profile web add dsh-pocket -w</code><button class="copy" data-copy="dsh plugin --profile web add dsh-pocket -w">Copy</button></div>
+          </div>
+          <div class="step">
+            <div class="step-top"><span class="step-num">2</span><span data-i18n="start.s2"></span></div>
+            <div class="code"><code>npx @deepseek-ai/dsh web</code><button class="copy" data-copy="npx @deepseek-ai/dsh web">Copy</button></div>
+          </div>
+        </div>
+        <p class="note" data-i18n="start.note"></p>
+      </div>
+      <div class="shot reveal">
+        <img src="entry.jpg" alt="DSH Pocket settings entry">
+        <div class="shot-cap" data-i18n="start.cap"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sponsor" id="sponsor">
+    <div class="wrap">
+      <div class="sponsor-box reveal">
+        <div class="eyebrow" data-i18n="sp.eyebrow"></div>
+        <h2 data-i18n="sp.title"></h2>
+        <p class="sponsor-intro" data-i18n="sp.intro"></p>
+
+        <h3 class="sub-h" data-i18n="sp.ways.h"></h3>
+        <div class="grid-3" id="tiers"></div>
+
+        <h3 class="sub-h" data-i18n="sp.no.h"></h3>
+        <div class="boundaries">
+          <ul id="boundaries"></ul>
+        </div>
+
+        <div class="contact">
+          <div>
+            <h3 data-i18n="sp.contact.h"></h3>
+            <p data-i18n="sp.contact.p"></p>
+          </div>
+          <div class="ways">
+            <a class="way" href="mailto:shaobeichen@outlook.com">✉ shaobeichen@outlook.com</a>
+            <a class="way" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">★ GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© shaobeichen · GPL-2.0</span>
+    <span><a href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">github.com/shaobeichen/dsh-pocket</a> · <a href="README.md" data-i18n="foot.readme"></a></span>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  zh: {
+    meta: {title:"DSH Pocket — 把 DeepSeek Harness 装进口袋", desc:"一个包、一个设置页，手机扫码即实时同步访问电脑上的 DeepSeek Harness（局域网 + 公网，实时同屏）。"},
+    nav:{features:"特性",start:"快速开始",sponsor:"赞助与合作"},
+    hero:{pill:"开源 · 免费 · 无需账号与服务器",
+      title:'把 <span class="g">DeepSeek Harness</span> 装进口袋',
+      lead:"一个包、一个设置页，手机扫个码，就能实时看到并操控电脑上的 DSH 界面。人在外面，也能继续干活。",
+      cta1:"立即安装",cta2:"查看 GitHub",license:"开源协议",server:"需额外服务器",
+      tag1:"扫码即连",tag2:"实时同屏"},
+    why:{eyebrow:"为什么需要它",title:"不在电脑前，也能用电脑上的 DSH",
+      lead:"DSH Pocket 装上即用，把电脑上的 DeepSeek Harness 完整搬到手机，流畅得像就在手边。"},
+    scenes:[
+      ["🚶","下班路上","agent 在电脑上跑任务，掏出手机看看它干到哪了、结果如何"],
+      ["✈️","出门在外","突然想让电脑上的 agent 查点资料、写段代码，但没有远程桌面、没有 SSH"],
+      ["✅","随时审批","发任务、看输出、点审批，手机上的界面和电脑实时同步"]],
+    feat:{eyebrow:"核心特性",title:"一个包全都有，不折腾"},
+    features:[
+      ["📶","局域网扫码","同 WiFi 扫码即开，自动识别本机 IP；WSL 下自动取 Windows 物理网卡 IP"],
+      ["🌐","公网扫码","cloudflared 隧道一键出公网，4G/任何网络都能访问；可选命名隧道固定域名"],
+      ["🔐","访问密码","公网默认 8 位随机密码，支持自定义；局域网密码可独立开关"],
+      ["⚡","实时同步","WebSocket 全透传，电脑在输出手机同步滚；断线自动重连"],
+      ["📱","移动端适配","窄屏抽屉布局、会话全宽、状态栏安全区与触控优化"],
+      ["🗜️","传输压缩","大 JSON 自动 gzip/brotli（17MB → ~1MB），更省流量"],
+      ["🩺","隧道自愈","定时探活，边缘注册丢失时自动重建隧道，无需手动重开"],
+      ["🧩","零依赖安装","一个 npm 包、一个设置页，无需账号、无需服务器"]],
+    start:{eyebrow:"快速开始",title:"两步装好，扫码即用",
+      lead:"前提是电脑上已装好 DeepSeek Harness（dsh --version 可验证）。",
+      s1:"安装插件（一个包全都有）",s2:"重启 dsh web",
+      note:"打开设置 → 左侧边栏「手机访问」，即可看到局域网与公网二维码。公网访问会先弹出安全免责声明，请按实际环境确认。",
+      cap:"设置 → 手机访问入口"},
+    sp:{eyebrow:"Sponsorship & Partnership",title:"赞助与合作",
+      intro:"支持一个独立的社区开源项目。DSH Pocket 免费下载、开源。赞助用于持续维护——修 bug、发版、跟进 DSH 更新、保持移动访问稳定——让项目对所有人保持健康。",
+      ways:{h:"合作方式",items:[
+        ["个人支持","","一次性的支持，适合想让项目继续运转的个人与团队。你的名字（或昵称）会进入鸣谢名单，没有长期义务。"],
+        ["企业赞助","","适合产品与 DSH Pocket 一起被使用的公司。可获得本页与项目 README 上的 Logo 和链接，以及与维护者直接沟通的渠道。"],
+        ["深度合作","","定制协作——联合开发、集成适配、联合推广等，按项目商定范围与条款。"]]},
+      no:{h:"赞助买不到什么",items:[
+        ["不卖功能","所有用户看到的功能完全一致，赞助不会解锁或隐藏任何能力。"],
+        ["不给特权","赞助方的反馈会被优先听到，但每个修复与改动仍然进入同一个公开版本。"],
+        ["不换背书","DSH Pocket 是独立社区项目，与深度求索没有隶属或背书关系。赞助不改变这一点。"],
+        ["不动安全边界","赞助不构成对 DSH 公网访问、远程执行等相关安全性的背书；是否开启公网访问由使用者自行判断。"]]},
+      contact:{h:"联系方式",p:"发邮件到 shaobeichen@outlook.com，或加微信 shaobeichen01，说明公司或产品名称、想合作的方向，以及大致的时间安排，我会回复细节。项目源码在 GitHub。"}},
+    foot:{readme:"中文 README"}
+  },
+  en: {
+    meta: {title:"DSH Pocket — DeepSeek Harness, in your pocket", desc:"One package, one settings page. Scan a QR code on your phone to see and control DeepSeek Harness on your computer in real time."},
+    nav:{features:"Features",start:"Quick Start",sponsor:"Sponsorship"},
+    hero:{pill:"Open Source · Free · No Account or Server Required",
+      title:'<span class="g">DeepSeek Harness</span>, in your pocket',
+      lead:"One package, one settings page. Scan a QR code on your phone to see and control the DSH interface on your computer in real time — even when you're away.",
+      cta1:"Get Started",cta2:"View on GitHub",license:"License",server:"Extra servers",
+      tag1:"Scan to connect",tag2:"Live mirror"},
+    why:{eyebrow:"Why DSH Pocket",title:"Use your computer's DSH, even away from your desk",
+      lead:"Install once and bring the full DeepSeek Harness interface to your phone — as smooth as sitting right in front of it."},
+    scenes:[
+      ["🚶","On the move","Your agent is running a task on your computer. Check how far it's got and see the results from your phone."],
+      ["✈️","Out and about","Need your computer's agent to look something up or write code — with no remote desktop and no SSH."],
+      ["✅","Approve anywhere","Send tasks, watch output, handle approvals. Your phone mirrors the desktop interface live."]],
+    feat:{eyebrow:"Features",title:"Everything in one package, no setup hassles"},
+    features:[
+      ["📶","LAN QR code","Same WiFi and scan to go. Auto-detects your LAN IP (on WSL, picks the Windows physical NIC IP)."],
+      ["🌐","Public QR code","One click opens a cloudflared tunnel for access over 4G or any network. Named tunnels give you a stable domain."],
+      ["🔐","Access password","Public links default to an 8-character random password, customizable. LAN password can be toggled independently."],
+      ["⚡","Live sync","WebSocket passthrough — output streams on your phone as it happens, with automatic reconnect."],
+      ["📱","Mobile UI","Drawer layout on narrow screens, full-width sessions, safe-area and touch optimization."],
+      ["🗜️","Compression","Large JSON automatically gzip/brotli compressed (17MB → ~1MB) to save mobile data."],
+      ["🩺","Tunnel self-healing","Periodic health checks rebuild the tunnel automatically if the edge registration is lost."],
+      ["🧩","Zero dependencies","One npm package, one settings page. No account, no server."]],
+    start:{eyebrow:"Quick Start",title:"Two steps, then scan",
+      lead:"Requires DeepSeek Harness on your computer (verify with dsh --version).",
+      s1:"Install the plugin (all-in-one)",s2:"Restart dsh web",
+      note:"Open Settings → \"Mobile Access\" in the left sidebar for the LAN and public QR codes. Enabling public access first shows a security disclaimer — please review it for your environment.",
+      cap:"Settings → Mobile Access entry"},
+    sp:{eyebrow:"Sponsorship & Partnership",title:"Sponsorship & Partnership",
+      intro:"Support an independent, community-built open-source project. DSH Pocket is free to download and open source. Sponsorship pays for ongoing maintenance — bug fixes, releases, keeping up with DSH updates and mobile access reliable — so the project stays healthy for everyone.",
+      ways:{h:"Ways to work with us",items:[
+        ["Supporter","","A one-time contribution for individuals and teams who just want to keep the lights on. Your name (or handle) is added to the supporters list. No commitment, no strings attached."],
+        ["Sponsor","","For companies whose products are used alongside DSH Pocket. Includes your logo and link on this page and in the project README, plus a direct channel to the maintainer."],
+        ["Partner","","A bespoke collaboration — joint development, integration work, or co-marketing. Scope and terms are agreed per project."]]},
+      no:{h:"What sponsorship does not buy",items:[
+        ["No feature gates","The app is identical for everyone; sponsorship never unlocks or withholds functionality."],
+        ["No special privileges","Feedback from sponsors is heard first, but every fix and change still lands in the same public release."],
+        ["No endorsement or affiliation","DSH Pocket is an independent community project with no affiliation to, or endorsement from, DeepSeek. Sponsorship does not change that."],
+        ["No influence over the security model","Sponsorship is not an endorsement of the security of DSH public access or remote execution. Enabling public access remains the user's own decision."]]},
+      contact:{h:"How to get in touch",p:"Email shaobeichen@outlook.com or add WeChat shaobeichen01 with your company or product name, the kind of collaboration you have in mind, and any timing. I will reply with details. Source code is on GitHub."}},
+    foot:{readme:"English README"}
+  },
+  ja: {
+    meta: {title:"DSH Pocket — DeepSeek Harness をポケットに", desc:"パッケージ1つ、設定画面1つ。スマホでQRコードを読むだけで、PC上の DeepSeek Harness をリアルタイムに表示・操作できます。"},
+    nav:{features:"機能",start:"はじめに",sponsor:"スポンサー"},
+    hero:{pill:"オープンソース · 無料 · アカウントもサーバーも不要",
+      title:'<span class="g">DeepSeek Harness</span> をポケットに',
+      lead:"パッケージ1つ、設定画面1つ。スマホでQRコードを読むだけで、PC上の DSH 画面をリアルタイムに表示・操作できます。外出先でもそのまま作業を続けられます。",
+      cta1:"インストール",cta2:"GitHub で見る",license:"ライセンス",server:"追加サーバー",
+      tag1:"スキャンで接続",tag2:"リアルタイム同期"},
+    why:{eyebrow:"なぜ DSH Pocket か",title:"PC の前いなくても、PC 上の DSH を使える",
+      lead:"インストールするだけで、PC 上の DeepSeek Harness の画面をそのままスマホへ。手元にあるのと同じ感覚で操作できます。"},
+    scenes:[
+      ["🚶","帰り道","PC 上でエージェントがタスクを実行中。スマホで進捗と結果を確認できます"],
+      ["✈️","外出先","PC のエージェントに調査やコード作成を依頼したい。リモートデスクトップも SSH もない"],
+      ["✅","どこでも承認","タスク投入・出力確認・承認操作まで、PC とリアルタイムに同期"]],
+    feat:{eyebrow:"主な機能",title:"1つのパッケージですべて完結"},
+    features:[
+      ["📶","LAN QRコード","同じ WiFi でスキャンするだけ。LAN IP を自動検出（WSL 環境では Windows の物理 NIC IP を取得）"],
+      ["🌐","公開アクセス QR","cloudflared トンネルでワンクリック公開。4G など任意の回線からアクセス可能。名前付きトンネルで固定ドメインも"],
+      ["🔐","アクセスパスワード","公開リンクは8桁のランダムパスワードが既定。カスタム設定可、LAN パスワードは個別にオン・オフ可能"],
+      ["⚡","リアルタイム同期","WebSocket 全通過で、PC の出力がスマホにも同時に表示。切断時の自動再接続に対応"],
+      ["📱","モバイル最適化","狭い画面ではドロワーレイアウト、セッション全幅、セーフエリアとタッチ操作に対応"],
+      ["🗜️","転送圧縮","大きな JSON を gzip/brotli で自動圧縮（17MB → 約1MB）、モバイル通信量を削減"],
+      ["🩺","トンネル自己回復","定期ヘルスチェックでエッジ登録の喪失を検知し、トンネルを自動再構築"],
+      ["🧩","依存ゼロの導入","npm パッケージ1つと設定画面1つ。アカウントもサーバーも不要"]],
+    start:{eyebrow:"はじめに",title:"2ステップで導入、あとはスキャン",
+      lead:"前提として PC に DeepSeek Harness がインストール済みであること（dsh --version で確認）。",
+      s1:"プラグインをインストール（1つで完結）",s2:"dsh web を再起動",
+      note:"設定 → 左サイドバー「モバイルアクセス」から LAN・公開 QR コードを表示します。公開アクセス時は事前にセキュリティ免責が表示されます。環境に応じてご確認ください。",
+      cap:"設定 → モバイルアクセス入口"},
+    sp:{eyebrow:"Sponsorship & Partnership",title:"スポンサーと協業について",
+      intro:"独立したコミュニティのオープンソースプロジェクトを支援してください。DSH Pocket は無料でオープンです。スポンサー費は継続的なメンテナンス（バグ修正、リリース、DSH 更新への追随、モバイルアクセスの安定化）に充てられます。",
+      ways:{h:"協業の形態",items:[
+        ["個人サポート","","プロジェクトの継続を支えたい個人・チーム向けの単発のご支援。名前（またはハンドル）を謝辞リストに掲載します。長期の義務はありません。"],
+        ["企業スポンサー","","DSH Pocket とともに利用される製品を持つ企業向け。本ページと README へのロゴ・リンク掲載、およびメンテナーとの直接連絡窓口をご提供します。"],
+        ["深度な協業","","共同開発、連携対応、共同プロモーションなど、範囲と条件を個別に取り決めます。"]]},
+      no:{h:"スポンサーで買えないもの",items:[
+        ["機能ゲートはありません","すべてのユーザーに同じ機能を提供し、スポンサー向けに機能を解放・制限することはありません。"],
+        ["特別な権限はありません","スポンサーのフィードバックは優先的に聞きますが、修正や変更は同じ公開リリースに反映されます。"],
+        ["お墨付きではありません","DSH Pocket は独立したコミュニティプロジェクトであり、DeepSeek との所属・推薦関係はありません。スポンサーによって変わることはありません。"],
+        ["安全性の保証ではありません","スポンサーは DSH の公開アクセスやリモート実行の安全性を保証するものではありません。公開アクセスの有効化は利用者自身の判断です。"]]},
+      contact:{h:"連絡先",p:"shaobeichen@outlook.com までメール、または WeChat shaobeichen01 まで、企業名・製品名、検討中の協業形態、おおよその時期をご連絡ください。詳細をご返信します。ソースコードは GitHub にあります。"}},
+    foot:{readme:"日本語 README"}
+  }
+};
+
+let lang = 'zh';
+try {
+  const q = new URLSearchParams(location.search).get('lang');
+  const saved = localStorage.getItem('dsh-pocket-lang');
+  if (['zh','en','ja'].includes(q)) lang = q;
+  else if (['zh','en','ja'].includes(saved)) lang = saved;
+} catch(e){}
+
+function setLang(l){
+  lang = l;
+  const d = I18N[l];
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : l === 'ja' ? 'ja' : 'en';
+  document.title = d.meta.title;
+  document.querySelector('meta[name="description"]').content = d.meta.desc;
+  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
+
+  const t = (el, key) => { const n = document.querySelector(`[data-i18n="${key}"]`); if(n) n.innerHTML = key.split('.').reduce((o,k)=>o?.[k], d) ?? el; };
+  document.querySelectorAll('[data-i18n]').forEach(el => t(el, el.dataset.i18n));
+
+  const render = (id, items, fn) => {
+    const box = document.getElementById(id);
+    box.innerHTML = '';
+    items.forEach((it,i) => box.insertAdjacentHTML('beforeend', fn(it,i)));
+  };
+  render('scenes', d.scenes, ([ico,h,p]) =>
+    `<div class="card reveal"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
+  render('features-grid', d.features, ([ico,h,p]) =>
+    `<div class="card reveal"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
+  render('tiers', d.sp.ways.items, ([h,tag,p],i) =>
+    `<div class="card tier reveal">${tag?`<span class="tag">${tag}</span>`:''}<h3>${h}</h3><p>${p}</p></div>`);
+  render('boundaries', d.sp.no.items, ([h,p]) =>
+    `<li><strong>${h}：</strong>${p}</li>`);
+  document.querySelectorAll('.copy').forEach(b => b.textContent = l === 'zh' ? '复制' : l === 'ja' ? 'コピー' : 'Copy');
+}
+
+document.getElementById('lang').addEventListener('click', e => {
+  const b = e.target.closest('button[data-lang]');
+  if(!b) return;
+  setLang(b.dataset.lang);
+  try { localStorage.setItem('dsh-pocket-lang', b.dataset.lang); } catch(err){}
+});
+
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓'; setTimeout(() => b.textContent = lang === 'zh' ? '复制' : lang === 'ja' ? 'コピー' : 'Copy', 1400); } catch(e){}
+}));
+
+setLang(lang);
+</script>
+</body>
+</html>
