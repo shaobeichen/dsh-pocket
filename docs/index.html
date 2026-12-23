@@ -8,151 +8,149 @@
 <link rel="icon" href="https://github.com/shaobeichen/dsh-pocket/raw/main/docs/banner.jpg">
 <style>
 :root{
-  --bg:#080b14;--bg2:#0d1220;--card:#121829;--card2:#161d32;
-  --line:rgba(255,255,255,.09);--line2:rgba(124,140,255,.35);
-  --text:#eef1ff;--muted:#9aa4c4;--dim:#6f7a9c;
-  --accent:#4d6bfe;--accent2:#8b5cf6;--cyan:#38d9c0;
-  --grad:linear-gradient(135deg,#4d6bfe 0%,#8b5cf6 100%);
-  --shadow:0 24px 60px rgba(0,0,0,.45);
-  --radius:16px;
+  --gold:#f5a623;--gold-d:#e08c0c;--gold-soft:#fff6e5;
+  --ink:#161616;--ink2:#3a3a3a;--muted:#6e6e6e;--dim:#9a9a9a;
+  --line:#ece8e0;--line2:#e2d9c8;--bg:#fffdf8;--white:#fff;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--white);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-
-/* 背景光晕 */
-.glow{position:fixed;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(110px);opacity:.28}
-.glow.a{width:560px;height:560px;top:-220px;left:-140px;background:#4d6bfe}
-.glow.b{width:480px;height:480px;top:120px;right:-180px;background:#8b5cf6}
-.glow.c{width:420px;height:420px;bottom:-180px;left:40%;background:#38d9c0;opacity:.12}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
 
 /* 导航 */
-header{position:sticky;top:0;z-index:50;background:rgba(8,11,20,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
-.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;letter-spacing:-.01em;white-space:nowrap}
-.brand .mark{width:32px;height:32px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-size:17px;box-shadow:0 6px 20px rgba(77,107,254,.4)}
-.brand small{color:var(--dim);font-weight:500;font-size:12px;margin-left:2px}
-.nav-links{display:flex;align-items:center;gap:26px;font-size:14px;color:var(--muted)}
-.nav-links a:hover{color:var(--text)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.9);backdrop-filter:blur(14px);border-bottom:1px solid rgba(236,232,224,.8)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand .mark{width:28px;height:28px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:0 0 auto}
+.brand .mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.brand small{color:var(--dim);font-size:12px;font-weight:500}
+.nav-links{display:flex;align-items:center;gap:30px;font-size:14px;color:var(--ink2)}
+.nav-links a:hover{color:var(--gold-d)}
 .nav-right{display:flex;align-items:center;gap:10px}
-.lang{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
-.lang button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:5px 10px;border-radius:7px;cursor:pointer;font-family:inherit;transition:.2s}
-.lang button:hover{color:var(--text)}
-.lang button.on{background:var(--grad);color:#fff;font-weight:600}
-.btn-gh{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
-.btn-gh:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-1px)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;padding:2px;gap:1px;background:var(--white)}
+.lang button{border:0;background:transparent;color:var(--muted);font-size:12px;padding:4px 9px;border-radius:6px;cursor:pointer;font-family:inherit;transition:.18s}
+.lang button:hover{color:var(--ink)}
+.lang button.on{background:var(--gold-soft);color:var(--gold-d);font-weight:700}
+.btn-gh{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2);transition:.18s;white-space:nowrap}
+.btn-gh:hover{border-color:var(--gold);color:var(--gold-d)}
 
-/* Hero */
-.hero{padding:86px 0 74px;position:relative}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center}
-.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(77,107,254,.12);border:1px solid rgba(77,107,254,.28);color:#b9c6ff;font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;margin-bottom:24px}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-h1{font-size:clamp(38px,5vw,58px);line-height:1.16;letter-spacing:-.03em;font-weight:800}
-h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p.lead{margin:22px 0 32px;font-size:17px;color:var(--muted);max-width:520px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font-size:15px;font-weight:700;transition:.2s;cursor:pointer}
-.btn.primary{background:var(--grad);color:#fff;box-shadow:0 12px 32px rgba(77,107,254,.38)}
-.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(77,107,254,.52)}
-.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text)}
-.btn.ghost:hover{border-color:var(--line2);background:var(--card2)}
-.stats{display:flex;gap:28px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line);flex-wrap:wrap}
-.stat strong{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
-.stat span{font-size:12px;color:var(--dim)}
-.device{position:relative;display:flex;align-items:center;perspective:1200px}
-.device::before{content:"";position:absolute;inset:12% 4% 6%;background:var(--grad);border-radius:40px;filter:blur(60px);opacity:.35}
-.showcase{position:relative;width:100%;border-radius:18px;padding:8px;background:linear-gradient(160deg,#39446e,#171d32 45%,#2c3559);box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.1);transform:rotateY(-6deg) rotateX(2deg);transition:.45s}
-.showcase:hover{transform:rotateY(0) rotateX(0) translateY(-6px)}
-.showcase img{border-radius:12px;width:100%;background:#0e1322}
-.float-tag{position:absolute;background:rgba(18,24,41,.92);backdrop-filter:blur(12px);border:1px solid var(--line2);border-radius:12px;padding:9px 14px;font-size:12px;font-weight:600;box-shadow:0 14px 30px rgba(0,0,0,.4);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.float-tag.t1{top:-4%;right:-4%;animation:float 5s ease-in-out infinite}
-.float-tag.t2{bottom:-4%;left:-4%;animation:float 6s ease-in-out infinite 1s}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* 首屏：KLineChart 式居中排版 + 淡金网格与波形 */
+.hero{position:relative;background:var(--bg);padding:92px 0 76px;overflow:hidden;text-align:center}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(215,190,145,.13) 1px,transparent 1px),linear-gradient(to bottom,rgba(215,190,145,.13) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 78% 90% at 50% 45%,#000 30%,transparent 100%);mask-image:radial-gradient(ellipse 78% 90% at 50% 45%,#000 30%,transparent 100%);pointer-events:none}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+.hero .wrap{position:relative;z-index:1}
+.hero .brand-name{color:var(--gold);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+h1{font-size:clamp(38px,5.2vw,58px);line-height:1.2;letter-spacing:-.035em;font-weight:800;color:var(--ink)}
+.hero .lead{margin:20px auto 0;max-width:760px;font-size:16.5px;color:var(--muted);line-height:1.75}
+.cta{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:9px;font-size:14.5px;font-weight:700;transition:.2s;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(245,166,35,.26)}
+.btn.primary:hover{background:var(--gold-d);transform:translateY(-1px)}
+.btn.ghost{background:var(--white);border:1px solid var(--line2);color:var(--ink2)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold-d)}
+.install{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 12px 8px 16px;border-radius:8px;color:var(--muted);font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:rgba(255,255,255,.72);border:1px solid rgba(226,217,200,.8)}
+.install .prompt{color:var(--gold);user-select:none}
+.install .copy{border:0;background:transparent;color:var(--dim);cursor:pointer;padding:3px 5px;border-radius:5px;font-size:12px;font-family:inherit;transition:.15s}
+.install .copy:hover{color:var(--gold-d);background:var(--gold-soft)}
+
+/* 首屏赞助空位：KLineChart 顶级赞助商占位 */
+.slot-wrap{margin-top:64px;display:flex;justify-content:center}
+.slot{position:relative;width:min(760px,100%);background:rgba(255,255,255,.9);border:1px solid var(--line2);border-radius:12px;padding:34px 24px 26px;text-align:center;transition:.2s}
+.slot:hover{border-color:var(--gold);box-shadow:0 10px 30px rgba(245,166,35,.09)}
+.slot .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap;letter-spacing:.01em}
+.slot .badge em{font-style:normal;background:rgba(255,255,255,.24);padding:0 5px;border-radius:4px;font-size:10px}
+.slot .empty{font-size:16px;font-weight:600;color:var(--ink2)}
+.slot .hint{margin-top:8px;font-size:12.5px;color:var(--dim)}
+.slot .hint a:hover{color:var(--gold-d)}
 
 /* 通用区块 */
-section{padding:78px 0}
-.sec-head{margin-bottom:42px}
-.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
-h2{font-size:clamp(27px,3.4vw,38px);letter-spacing:-.025em;line-height:1.25;font-weight:800}
-.sec-head p{color:var(--muted);margin-top:12px;max-width:640px;font-size:15px}
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;transition:.25s}
-.card:hover{border-color:var(--line2);background:var(--card2);transform:translateY(-3px)}
-.card .ico{width:42px;height:42px;border-radius:11px;background:rgba(77,107,254,.14);display:grid;place-items:center;font-size:20px;margin-bottom:16px}
-.card h3{font-size:16px;font-weight:700;margin-bottom:8px}
-.card p{font-size:13.5px;color:var(--muted);line-height:1.65}
+section{padding:84px 0;border-top:1px solid var(--line)}
+.sec-head{text-align:center;margin-bottom:44px}
+.eyebrow{color:var(--gold-d);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(26px,3.2vw,36px);letter-spacing:-.03em;line-height:1.3;font-weight:800;color:var(--ink)}
+.sec-head p{color:var(--muted);margin:12px auto 0;max-width:620px;font-size:15px}
+
+/* 场景与特性：细线排版，不用彩色卡片 */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cell{padding:30px 28px;background:var(--white)}
+.cell+.cell{border-left:1px solid var(--line)}
+.cell .ico{font-size:20px;margin-bottom:12px;line-height:1}
+.cell h3{font-size:16px;font-weight:700;margin-bottom:7px}
+.cell p{font-size:13.5px;color:var(--muted)}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.feat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.feat .ico{font-size:18px;line-height:1;margin-bottom:10px}
+.feat h3{font-size:14.5px;font-weight:700;margin-bottom:5px}
+.feat p{font-size:12.5px;color:var(--muted);line-height:1.65}
 
 /* 快速开始 */
-.start{background:linear-gradient(180deg,var(--bg2),var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
-.steps{display:flex;flex-direction:column;gap:16px;margin-top:28px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
-.step-top{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:14px;font-weight:700}
-.step-num{width:24px;height:24px;border-radius:7px;background:var(--grad);display:grid;place-items:center;font-size:12px;color:#fff}
-.code{position:relative;background:#070a12;border:1px solid var(--line);border-radius:10px;padding:13px 46px 13px 15px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#c6d4ff;overflow-x:auto;white-space:nowrap}
-.copy{position:absolute;top:8px;right:8px;background:rgba(255,255,255,.06);border:0;color:var(--muted);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;font-family:inherit}
-.copy:hover{color:#fff;background:rgba(255,255,255,.14)}
-.shot{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--card)}
+.start{background:var(--bg)}
+.start-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.steps{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.step{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--white)}
+.step-top{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:14px;font-weight:700}
+.step-num{width:22px;height:22px;border-radius:6px;background:var(--gold-soft);color:var(--gold-d);display:grid;place-items:center;font-size:12px;font-weight:800}
+.code{position:relative;background:#faf9f6;border:1px solid var(--line);border-radius:7px;padding:11px 44px 11px 13px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink2);overflow-x:auto;white-space:nowrap}
+.copy2{position:absolute;top:7px;right:7px;background:transparent;border:0;color:var(--dim);border-radius:5px;padding:4px 7px;font-size:11px;cursor:pointer;font-family:inherit}
+.copy2:hover{color:var(--gold-d);background:var(--gold-soft)}
+.note{margin-top:16px;font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:13px}
+.shot{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--white)}
 .shot img{width:100%}
-.shot-cap{padding:12px 16px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
-.note{margin-top:18px;font-size:13px;color:var(--muted);border-left:2px solid var(--accent);padding-left:14px}
+.shot-cap{padding:11px 15px;font-size:12px;color:var(--dim);border-top:1px solid var(--line)}
 
-/* 赞助 */
-.sponsor{position:relative}
-.sponsor-box{background:linear-gradient(150deg,rgba(77,107,254,.09),rgba(139,92,246,.05) 55%,transparent),var(--card);border:1px solid var(--line2);border-radius:24px;padding:clamp(26px,4vw,48px);box-shadow:var(--shadow)}
-.sponsor-intro{max-width:700px;color:var(--muted);font-size:15px;margin-top:14px}
-.sub-h{font-size:19px;font-weight:800;margin:40px 0 18px;display:flex;align-items:center;gap:10px}
-.sub-h::before{content:"";width:4px;height:20px;border-radius:3px;background:var(--grad)}
-.tier{position:relative}
-.tier .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--cyan);background:rgba(56,217,192,.1);border:1px solid rgba(56,217,192,.25);border-radius:999px;padding:2px 9px;margin-bottom:10px}
-.boundaries{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:16px;padding:24px 28px}
-.boundaries ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
-.boundaries li{font-size:13.5px;color:var(--muted);padding-left:22px;position:relative}
-.boundaries li::before{content:"✕";position:absolute;left:0;color:#f87171;font-weight:800}
-.boundaries li strong{color:var(--text)}
-.contact{margin-top:24px;background:var(--grad);border-radius:16px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.contact h3{font-size:19px;font-weight:800;margin-bottom:6px}
-.contact p{font-size:13.5px;color:rgba(255,255,255,.85);max-width:620px}
-.contact .ways{display:flex;gap:10px;flex-wrap:wrap}
-.contact a.way{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
-.contact a.way:hover{background:rgba(255,255,255,.26);transform:translateY(-2px)}
+/* 赞助与合作 */
+.sponsor{background:var(--bg)}
+.sponsor-intro{max-width:680px;margin:14px auto 0;color:var(--muted);font-size:14.5px}
+.sub-h{font-size:18px;font-weight:800;margin:46px 0 18px;text-align:center}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tier{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:24px 22px}
+.tier h3{font-size:15.5px;font-weight:700;margin-bottom:8px}
+.tier p{font-size:13px;color:var(--muted)}
+.boundaries{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:22px 26px}
+.boundaries ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+.boundaries li{font-size:13px;color:var(--muted);padding-left:18px;position:relative}
+.boundaries li::before{content:"—";position:absolute;left:0;color:var(--gold);font-weight:800}
+.boundaries li strong{color:var(--ink2)}
+.contact{margin-top:28px;border:1px solid var(--line2);background:var(--white);border-radius:10px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.contact h3{font-size:16px;font-weight:800;margin-bottom:5px}
+.contact p{font-size:13px;color:var(--muted);max-width:640px}
+.ways{display:flex;gap:10px;flex-wrap:wrap}
+.way{display:inline-flex;align-items:center;background:var(--gold-soft);border:1px solid #f3dfb8;color:#9a6200;padding:9px 14px;border-radius:8px;font-size:12.5px;font-weight:700;white-space:nowrap;transition:.18s}
+.way:hover{background:var(--gold);border-color:var(--gold);color:#fff}
 
-footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-size:13px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:12.5px;background:var(--white)}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.foot a:hover{color:var(--text)}
-
-.reveal{opacity:1;transform:none}
+.foot a:hover{color:var(--gold-d)}
 
 @media(max-width:900px){
-  .hero-grid,.start-grid{grid-template-columns:1fr;gap:38px}
-  .hero{padding-top:56px}
-  .device{order:-1}
-  .grid-4{grid-template-columns:repeat(2,1fr)}
-  .grid-3{grid-template-columns:1fr}
   .nav-links{display:none}
+  .grid-3{grid-template-columns:1fr}
+  .cell+.cell{border-left:0;border-top:1px solid var(--line)}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .start-grid{grid-template-columns:1fr;gap:32px}
+  .tiers{grid-template-columns:1fr}
   .boundaries ul{grid-template-columns:1fr}
-  .float-tag.t1{right:0}.float-tag.t2{left:0}
+  .hero{padding:64px 0 56px}
+  section{padding:60px 0}
 }
 @media(max-width:560px){
   .grid-4{grid-template-columns:1fr}
   .brand small{display:none}
   .btn-gh span{display:none}
-  .btn-gh{padding:8px 11px}
-  .lang button{padding:5px 7px}
-  section{padding:58px 0}
+  .btn-gh{padding:6px 9px}
+  .lang button{padding:4px 6px}
+  .install{font-size:11.5px;gap:8px}
+  .slot{padding:30px 16px 22px}
 }
 </style>
 </head>
 <body>
-<div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
 
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><span class="mark">📱</span>DSH Pocket <small>v2.13</small></a>
+    <a class="brand" href="#top"><span class="mark"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4"/></svg></span>DSH Pocket <small>v2.13</small></a>
     <nav class="nav-links">
       <a href="#features" data-i18n="nav.features"></a>
       <a href="#start" data-i18n="nav.start"></a>
@@ -171,32 +169,57 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
 <main id="top">
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <div class="pill"><span class="dot"></span><span data-i18n="hero.pill"></span></div>
-        <h1 data-i18n="hero.title"></h1>
-        <p class="lead" data-i18n="hero.lead"></p>
-        <div class="cta">
-          <a class="btn primary" href="#start" data-i18n="hero.cta1"></a>
-          <a class="btn ghost" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener" data-i18n="hero.cta2"></a>
-        </div>
-        <div class="stats">
-          <div class="stat"><strong>3.3k+</strong><span>GitHub Stars</span></div>
-          <div class="stat"><strong>GPL-2.0</strong><span data-i18n="hero.license"></span></div>
-          <div class="stat"><strong>0</strong><span data-i18n="hero.server"></span></div>
-        </div>
+    <svg class="hero-art" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f5a623" stop-opacity=".26"/>
+          <stop offset="100%" stop-color="#f5a623" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <!-- 左侧淡金波形与细竖线，呼应 KLineChart 首屏两侧装饰 -->
+      <path d="M0 300 C 90 250, 160 360, 250 330 S 400 440, 520 470 L 520 640 L 0 640 Z" fill="url(#wg)"/>
+      <path d="M0 300 C 90 250, 160 360, 250 330 S 400 440, 520 470" fill="none" stroke="#f5a623" stroke-opacity=".38" stroke-width="1.4"/>
+      <g fill="none" stroke="#f5a623" stroke-opacity=".45" stroke-width="1.2">
+        <path d="M46 240v58M46 252h14v34H46z"/><path d="M78 218v68M78 234h14v36H78z"/>
+        <path d="M110 248v52M110 258h14v28H110z"/><path d="M142 226v62M142 240h14v34H142z"/>
+        <path d="M174 256v48M174 264h14v26H174z"/><path d="M206 238v58M206 250h14v32H206z"/>
+        <path d="M238 262v44M238 270h14v24H238z"/><path d="M270 246v54M270 256h14v30H270z"/>
+        <path d="M302 268v44M302 276h14v24H302z"/><path d="M334 252v48M334 260h14v28H334z"/>
+      </g>
+      <!-- 右侧镜像 -->
+      <path d="M1440 300 C 1350 250, 1280 360, 1190 330 S 1040 440, 920 470 L 920 640 L 1440 640 Z" fill="url(#wg)"/>
+      <path d="M1440 300 C 1350 250, 1280 360, 1190 330 S 1040 440, 920 470" fill="none" stroke="#f5a623" stroke-opacity=".38" stroke-width="1.4"/>
+      <g fill="none" stroke="#f5a623" stroke-opacity=".45" stroke-width="1.2">
+        <path d="M1394 240v58M1380 252h14v34h-14z"/><path d="M1362 218v68M1348 234h14v36h-14z"/>
+        <path d="M1330 248v52M1316 258h14v28h-14z"/><path d="M1298 226v62M1284 240h14v34h-14z"/>
+        <path d="M1266 256v48M1252 264h14v26h-14z"/><path d="M1234 238v58M1220 250h14v32h-14z"/>
+        <path d="M1202 262v44M1188 270h14v24h-14z"/><path d="M1170 246v54M1156 256h14v30h-14z"/>
+        <path d="M1138 268v44M1124 276h14v24h-14z"/><path d="M1106 252v48M1092 260h14v28h-14z"/>
+      </g>
+    </svg>
+    <div class="wrap">
+      <div class="brand-name">DSH Pocket</div>
+      <h1 data-i18n="hero.title"></h1>
+      <p class="lead" data-i18n="hero.lead"></p>
+      <div class="cta">
+        <a class="btn primary" href="#start" data-i18n="hero.cta1"></a>
+        <a class="btn ghost" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">★ GitHub · 3.3k</a>
       </div>
-      <div class="device">
-        <div class="showcase"><img src="interface.jpg" alt="DSH Pocket mobile interface"></div>
-        <div class="float-tag t1">📶 <span data-i18n="hero.tag1"></span></div>
-        <div class="float-tag t2">⚡ <span data-i18n="hero.tag2"></span></div>
+      <div class="install"><span class="prompt">$</span><code>dsh plugin --profile web add dsh-pocket -w</code><button class="copy" data-copy="dsh plugin --profile web add dsh-pocket -w">Copy</button></div>
+
+      <div class="slot-wrap">
+        <a class="slot" href="#sponsor">
+          <span class="badge"><span data-i18n="slot.badge"></span><em>TOP</em></span>
+          <div class="empty" data-i18n="slot.empty"></div>
+          <div class="hint" data-i18n="slot.hint"></div>
+        </a>
       </div>
     </div>
   </section>
 
   <section id="features">
     <div class="wrap">
-      <div class="sec-head reveal">
+      <div class="sec-head">
         <div class="eyebrow" data-i18n="why.eyebrow"></div>
         <h2 data-i18n="why.title"></h2>
         <p data-i18n="why.lead"></p>
@@ -207,7 +230,7 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
   <section id="features-list" style="padding-top:0">
     <div class="wrap">
-      <div class="sec-head reveal">
+      <div class="sec-head">
         <div class="eyebrow" data-i18n="feat.eyebrow"></div>
         <h2 data-i18n="feat.title"></h2>
       </div>
@@ -217,23 +240,23 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
   <section class="start" id="start">
     <div class="wrap start-grid">
-      <div class="reveal">
+      <div>
         <div class="eyebrow" data-i18n="start.eyebrow"></div>
         <h2 data-i18n="start.title"></h2>
-        <p style="color:var(--muted);margin-top:12px;font-size:15px" data-i18n="start.lead"></p>
+        <p style="color:var(--muted);margin-top:12px;font-size:14.5px" data-i18n="start.lead"></p>
         <div class="steps">
           <div class="step">
             <div class="step-top"><span class="step-num">1</span><span data-i18n="start.s1"></span></div>
-            <div class="code"><code>dsh plugin --profile web add dsh-pocket -w</code><button class="copy" data-copy="dsh plugin --profile web add dsh-pocket -w">Copy</button></div>
+            <div class="code"><code>dsh plugin --profile web add dsh-pocket -w</code><button class="copy2" data-copy="dsh plugin --profile web add dsh-pocket -w">Copy</button></div>
           </div>
           <div class="step">
             <div class="step-top"><span class="step-num">2</span><span data-i18n="start.s2"></span></div>
-            <div class="code"><code>npx @deepseek-ai/dsh web</code><button class="copy" data-copy="npx @deepseek-ai/dsh web">Copy</button></div>
+            <div class="code"><code>npx @deepseek-ai/dsh web</code><button class="copy2" data-copy="npx @deepseek-ai/dsh web">Copy</button></div>
           </div>
         </div>
         <p class="note" data-i18n="start.note"></p>
       </div>
-      <div class="shot reveal">
+      <div class="shot">
         <img src="entry.jpg" alt="DSH Pocket settings entry">
         <div class="shot-cap" data-i18n="start.cap"></div>
       </div>
@@ -242,28 +265,23 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 
   <section class="sponsor" id="sponsor">
     <div class="wrap">
-      <div class="sponsor-box reveal">
-        <div class="eyebrow" data-i18n="sp.eyebrow"></div>
+      <div class="sec-head">
+        <div class="eyebrow">Sponsorship &amp; Partnership</div>
         <h2 data-i18n="sp.title"></h2>
         <p class="sponsor-intro" data-i18n="sp.intro"></p>
-
-        <h3 class="sub-h" data-i18n="sp.ways.h"></h3>
-        <div class="grid-3" id="tiers"></div>
-
-        <h3 class="sub-h" data-i18n="sp.no.h"></h3>
-        <div class="boundaries">
-          <ul id="boundaries"></ul>
+      </div>
+      <h3 class="sub-h" data-i18n="sp.ways.h"></h3>
+      <div class="tiers" id="tiers"></div>
+      <h3 class="sub-h" data-i18n="sp.no.h"></h3>
+      <div class="boundaries"><ul id="boundaries"></ul></div>
+      <div class="contact">
+        <div>
+          <h3 data-i18n="sp.contact.h"></h3>
+          <p data-i18n="sp.contact.p"></p>
         </div>
-
-        <div class="contact">
-          <div>
-            <h3 data-i18n="sp.contact.h"></h3>
-            <p data-i18n="sp.contact.p"></p>
-          </div>
-          <div class="ways">
-            <a class="way" href="mailto:shaobeichen@outlook.com">✉ shaobeichen@outlook.com</a>
-            <a class="way" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">★ GitHub</a>
-          </div>
+        <div class="ways">
+          <a class="way" href="mailto:shaobeichen@outlook.com">✉ shaobeichen@outlook.com</a>
+          <a class="way" href="https://github.com/shaobeichen/dsh-pocket" target="_blank" rel="noopener">★ GitHub</a>
         </div>
       </div>
     </div>
@@ -281,12 +299,12 @@ footer{border-top:1px solid var(--line);padding:34px 0;color:var(--dim);font-siz
 const I18N = {
   zh: {
     meta: {title:"DSH Pocket — 把 DeepSeek Harness 装进口袋", desc:"一个包、一个设置页，手机扫码即实时同步访问电脑上的 DeepSeek Harness（局域网 + 公网，实时同屏）。"},
-    nav:{features:"特性",start:"快速开始",sponsor:"赞助与合作"},
-    hero:{pill:"开源 · 免费 · 无需账号与服务器",
-      title:'把 <span class="g">DeepSeek Harness</span> 装进口袋',
-      lead:"一个包、一个设置页，手机扫个码，就能实时看到并操控电脑上的 DSH 界面。人在外面，也能继续干活。",
-      cta1:"立即安装",cta2:"查看 GitHub",license:"开源协议",server:"需额外服务器",
-      tag1:"扫码即连",tag2:"实时同屏"},
+    nav:{features:"特性",start:"快速开始",sponsor:"赞助"},
+    hero:{title:"把 DeepSeek Harness 装进口袋",
+      lead:"一个包、一个设置页，手机扫码即实时同步访问电脑上的 DSH 界面。",
+      cta1:"快速开始 →"},
+    slot:{badge:"顶级赞助商",empty:"顶级赞助商空缺中",
+      hint:'微信 shaobeichen01 · 邮箱 <a href="mailto:shaobeichen@outlook.com">shaobeichen@outlook.com</a>'},
     why:{eyebrow:"为什么需要它",title:"不在电脑前，也能用电脑上的 DSH",
       lead:"DSH Pocket 装上即用，把电脑上的 DeepSeek Harness 完整搬到手机，流畅得像就在手边。"},
     scenes:[
@@ -308,7 +326,7 @@ const I18N = {
       s1:"安装插件（一个包全都有）",s2:"重启 dsh web",
       note:"打开设置 → 左侧边栏「手机访问」，即可看到局域网与公网二维码。公网访问会先弹出安全免责声明，请按实际环境确认。",
       cap:"设置 → 手机访问入口"},
-    sp:{eyebrow:"Sponsorship & Partnership",title:"赞助与合作",
+    sp:{title:"赞助与合作",
       intro:"支持一个独立的社区开源项目。DSH Pocket 免费下载、开源。赞助用于持续维护——修 bug、发版、跟进 DSH 更新、保持移动访问稳定——让项目对所有人保持健康。",
       ways:{h:"合作方式",items:[
         ["个人支持","","一次性的支持，适合想让项目继续运转的个人与团队。你的名字（或昵称）会进入鸣谢名单，没有长期义务。"],
@@ -324,12 +342,12 @@ const I18N = {
   },
   en: {
     meta: {title:"DSH Pocket — DeepSeek Harness, in your pocket", desc:"One package, one settings page. Scan a QR code on your phone to see and control DeepSeek Harness on your computer in real time."},
-    nav:{features:"Features",start:"Quick Start",sponsor:"Sponsorship"},
-    hero:{pill:"Open Source · Free · No Account or Server Required",
-      title:'<span class="g">DeepSeek Harness</span>, in your pocket',
+    nav:{features:"Features",start:"Quick Start",sponsor:"Sponsor"},
+    hero:{title:"DeepSeek Harness, in your pocket",
       lead:"One package, one settings page. Scan a QR code on your phone to see and control the DSH interface on your computer in real time — even when you're away.",
-      cta1:"Get Started",cta2:"View on GitHub",license:"License",server:"Extra servers",
-      tag1:"Scan to connect",tag2:"Live mirror"},
+      cta1:"Quick Start →"},
+    slot:{badge:"Top Sponsor",empty:"Top sponsor slot open",
+      hint:'WeChat shaobeichen01 · Email <a href="mailto:shaobeichen@outlook.com">shaobeichen@outlook.com</a>'},
     why:{eyebrow:"Why DSH Pocket",title:"Use your computer's DSH, even away from your desk",
       lead:"Install once and bring the full DeepSeek Harness interface to your phone — as smooth as sitting right in front of it."},
     scenes:[
@@ -351,7 +369,7 @@ const I18N = {
       s1:"Install the plugin (all-in-one)",s2:"Restart dsh web",
       note:"Open Settings → \"Mobile Access\" in the left sidebar for the LAN and public QR codes. Enabling public access first shows a security disclaimer — please review it for your environment.",
       cap:"Settings → Mobile Access entry"},
-    sp:{eyebrow:"Sponsorship & Partnership",title:"Sponsorship & Partnership",
+    sp:{title:"Sponsorship & Partnership",
       intro:"Support an independent, community-built open-source project. DSH Pocket is free to download and open source. Sponsorship pays for ongoing maintenance — bug fixes, releases, keeping up with DSH updates and mobile access reliable — so the project stays healthy for everyone.",
       ways:{h:"Ways to work with us",items:[
         ["Supporter","","A one-time contribution for individuals and teams who just want to keep the lights on. Your name (or handle) is added to the supporters list. No commitment, no strings attached."],
@@ -368,11 +386,11 @@ const I18N = {
   ja: {
     meta: {title:"DSH Pocket — DeepSeek Harness をポケットに", desc:"パッケージ1つ、設定画面1つ。スマホでQRコードを読むだけで、PC上の DeepSeek Harness をリアルタイムに表示・操作できます。"},
     nav:{features:"機能",start:"はじめに",sponsor:"スポンサー"},
-    hero:{pill:"オープンソース · 無料 · アカウントもサーバーも不要",
-      title:'<span class="g">DeepSeek Harness</span> をポケットに',
+    hero:{title:"DeepSeek Harness をポケットに",
       lead:"パッケージ1つ、設定画面1つ。スマホでQRコードを読むだけで、PC上の DSH 画面をリアルタイムに表示・操作できます。外出先でもそのまま作業を続けられます。",
-      cta1:"インストール",cta2:"GitHub で見る",license:"ライセンス",server:"追加サーバー",
-      tag1:"スキャンで接続",tag2:"リアルタイム同期"},
+      cta1:"はじめに →"},
+    slot:{badge:"トップスポンサー",empty:"トップスポンサー募集中",
+      hint:'WeChat shaobeichen01 · メール <a href="mailto:shaobeichen@outlook.com">shaobeichen@outlook.com</a>'},
     why:{eyebrow:"なぜ DSH Pocket か",title:"PC の前いなくても、PC 上の DSH を使える",
       lead:"インストールするだけで、PC 上の DeepSeek Harness の画面をそのままスマホへ。手元にあるのと同じ感覚で操作できます。"},
     scenes:[
@@ -394,7 +412,7 @@ const I18N = {
       s1:"プラグインをインストール（1つで完結）",s2:"dsh web を再起動",
       note:"設定 → 左サイドバー「モバイルアクセス」から LAN・公開 QR コードを表示します。公開アクセス時は事前にセキュリティ免責が表示されます。環境に応じてご確認ください。",
       cap:"設定 → モバイルアクセス入口"},
-    sp:{eyebrow:"Sponsorship & Partnership",title:"スポンサーと協業について",
+    sp:{title:"スポンサーと協業について",
       intro:"独立したコミュニティのオープンソースプロジェクトを支援してください。DSH Pocket は無料でオープンです。スポンサー費は継続的なメンテナンス（バグ修正、リリース、DSH 更新への追随、モバイルアクセスの安定化）に充てられます。",
       ways:{h:"協業の形態",items:[
         ["個人サポート","","プロジェクトの継続を支えたい個人・チーム向けの単発のご支援。名前（またはハンドル）を謝辞リストに掲載します。長期の義務はありません。"],
@@ -425,24 +443,21 @@ function setLang(l){
   document.title = d.meta.title;
   document.querySelector('meta[name="description"]').content = d.meta.desc;
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.lang === l));
-
-  const t = (el, key) => { const n = document.querySelector(`[data-i18n="${key}"]`); if(n) n.innerHTML = key.split('.').reduce((o,k)=>o?.[k], d) ?? el; };
-  document.querySelectorAll('[data-i18n]').forEach(el => t(el, el.dataset.i18n));
-
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = el.dataset.i18n.split('.').reduce((o,k)=>o?.[k], d);
+    if (v !== undefined) el.innerHTML = v;
+  });
   const render = (id, items, fn) => {
     const box = document.getElementById(id);
     box.innerHTML = '';
-    items.forEach((it,i) => box.insertAdjacentHTML('beforeend', fn(it,i)));
+    items.forEach(it => box.insertAdjacentHTML('beforeend', fn(it)));
   };
-  render('scenes', d.scenes, ([ico,h,p]) =>
-    `<div class="card reveal"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
-  render('features-grid', d.features, ([ico,h,p]) =>
-    `<div class="card reveal"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
-  render('tiers', d.sp.ways.items, ([h,tag,p],i) =>
-    `<div class="card tier reveal">${tag?`<span class="tag">${tag}</span>`:''}<h3>${h}</h3><p>${p}</p></div>`);
-  render('boundaries', d.sp.no.items, ([h,p]) =>
-    `<li><strong>${h}：</strong>${p}</li>`);
-  document.querySelectorAll('.copy').forEach(b => b.textContent = l === 'zh' ? '复制' : l === 'ja' ? 'コピー' : 'Copy');
+  render('scenes', d.scenes, ([ico,h,p]) => `<div class="cell"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
+  render('features-grid', d.features, ([ico,h,p]) => `<div class="feat"><div class="ico">${ico}</div><h3>${h}</h3><p>${p}</p></div>`);
+  render('tiers', d.sp.ways.items, ([h,tag,p]) => `<div class="tier"><h3>${h}</h3><p>${p}</p></div>`);
+  render('boundaries', d.sp.no.items, ([h,p]) => `<li><strong>${h}：</strong>${p}</li>`);
+  const copyLabel = l === 'zh' ? '复制' : l === 'ja' ? 'コピー' : 'Copy';
+  document.querySelectorAll('.copy,.copy2').forEach(b => b.textContent = copyLabel);
 }
 
 document.getElementById('lang').addEventListener('click', e => {
@@ -452,8 +467,12 @@ document.getElementById('lang').addEventListener('click', e => {
   try { localStorage.setItem('dsh-pocket-lang', b.dataset.lang); } catch(err){}
 });
 
-document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓'; setTimeout(() => b.textContent = lang === 'zh' ? '复制' : lang === 'ja' ? 'コピー' : 'Copy', 1400); } catch(e){}
+document.querySelectorAll('.copy,.copy2').forEach(b => b.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(b.dataset.copy);
+    b.textContent = '✓';
+    setTimeout(() => b.textContent = lang === 'zh' ? '复制' : lang === 'ja' ? 'コピー' : 'Copy', 1400);
+  } catch(e){}
 }));
 
 setLang(lang);
