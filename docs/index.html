@@ -36,9 +36,11 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,253,248,.9);backdrop
 .btn-gh{display:inline-flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2);transition:.18s;white-space:nowrap}
 .btn-gh:hover{border-color:var(--gold);color:var(--gold-d)}
 
-/* 首屏：纯留白居中排版 */
-.hero{position:relative;background:var(--bg);padding:104px 0 80px;text-align:center}
-.hero .wrap{position:relative}
+/* 首屏：细点阵 + 设备同屏线稿 */
+.hero{position:relative;background:var(--bg);padding:104px 0 80px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(190,160,110,.22) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse 70% 85% at 50% 45%,transparent 25%,#000 100%);mask-image:radial-gradient(ellipse 70% 85% at 50% 45%,transparent 25%,#000 100%);pointer-events:none}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
 .hero .brand-name{color:var(--gold);font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
 h1{font-size:clamp(38px,5.2vw,58px);line-height:1.2;letter-spacing:-.035em;font-weight:800;color:var(--ink)}
 .hero .lead{margin:20px auto 0;max-width:760px;font-size:16.5px;color:var(--muted);line-height:1.75}
@@ -167,6 +169,24 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-siz
 
 <main id="top">
   <section class="hero">
+    <svg class="hero-art" viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#d9b982" stroke-width="1.4" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round">
+        <!-- 左侧手机 -->
+        <rect x="132" y="258" width="124" height="232" rx="19"/>
+        <path d="M179 275h30"/>
+        <rect x="146" y="291" width="96" height="178" rx="8" stroke-opacity=".4"/>
+        <path d="M160 314h52M160 332h68M160 350h44M160 372h64M160 390h50M160 408h60" stroke-opacity=".35"/>
+        <circle cx="194" cy="478" r="5" stroke-opacity=".45"/>
+        <!-- 右侧桌面同屏窗口 -->
+        <rect x="1138" y="230" width="184" height="132" rx="10"/>
+        <path d="M1218 362v16h24v-16M1190 378h80"/>
+        <path d="M1154 254h40M1154 272h100M1154 290h86M1154 308h116M1154 326h74M1154 344h104" stroke-opacity=".35"/>
+        <!-- 设备间连接弧线与同步点 -->
+        <path d="M256 258 C 390 62, 1010 62, 1138 230" stroke-dasharray="5 7" stroke-opacity=".5"/>
+        <circle cx="432" cy="147" r="5" fill="#f5a623" fill-opacity=".45" stroke="none"/>
+        <circle cx="432" cy="147" r="12" stroke-opacity=".28"/>
+      </g>
+    </svg>
     <div class="wrap">
       <div class="brand-name">DSH Pocket</div>
       <h1 data-i18n="hero.title"></h1>
