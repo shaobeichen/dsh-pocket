@@ -79,6 +79,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   const [updateInfo, setUpdateInfo] = useState(null); // { current, latest, updating, result, startedAt } | null
   const [isDesktop, setIsDesktop] = useState(false); // DSH Desktop（Electron）环境：更新/重启由桌面版管理
   const [now, setNow] = useState(Date.now()); // 每秒 tick，驱动倒计时
+  const [savingTunnelConfig, setSavingTunnelConfig] = useState(false);
+  const tunnelConfigChange = useRef({ pending: false });
 
   // 进行中操作的「已等待 X 秒」倒计时
   useEffect(() => {
@@ -94,8 +96,12 @@ function PocketSettingsTab({ rpcCall, t }) {
   };
 
   const load = async () => {
+    const change = tunnelConfigChange.current;
+    if (change.pending) return;
     try {
       const s = await call(POCKET_ENDPOINTS.status, {});
+      // 切换前发出的轮询结果可能晚到，不能覆盖新模式或恢复旧二维码。
+      if (change !== tunnelConfigChange.current) return;
       setStatus(s);
       applyMobileRightbarSetting(s.mobileRightbarEnabled);
       setTunnelState(s.tunnelState ?? null);
@@ -204,6 +210,10 @@ function PocketSettingsTab({ rpcCall, t }) {
       setTunnelState({ phase: 'error', detail: t('namedNeedCfg'), startedAt: null });
       return;
     }
+    if (cfg?.mode === 'selfhosted' && (!cfg.endpoint || !cfg.relayTokenSet)) {
+      setTunnelState({ phase: 'error', detail: t('relayNeedCfg'), startedAt: null });
+      return;
+    }
     setBusy(true);
     setError(null);
     setTunnelState({ phase: 'starting', detail: '正在开启…', startedAt: Date.now() });
@@ -235,22 +245,59 @@ function PocketSettingsTab({ rpcCall, t }) {
     try { setStatus(await call(POCKET_ENDPOINTS.tunnelStop, {})); } catch { /* 忽略 */ }
   };
 
-  // 公网模式（issue #66）：随机域名（默认零配置）/ 固定域名（Cloudflare 命名隧道 + Tunnel Token）
   // tunnelCfg：编辑态 { hostname, token, err } | null；token 输入留空 = 保持已存的 Token 不变
   const [tunnelCfg, setTunnelCfg] = useState(null);
-  const switchToQuick = async () => {
-    try { setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: 'quick' })); } catch (err) { setError(err.message); }
+  // 自建服务器编辑态：{ pairing, err }；只输入云服务器打印的配对链接，留空不改已有配置
+  const [relayCfg, setRelayCfg] = useState(null);
+  const updateTunnelConfig = async (payload) => {
+    if (tunnelConfigChange.current.pending) return null;
+    const change = { pending: true };
+    tunnelConfigChange.current = change;
+    setSavingTunnelConfig(true);
+    try {
+      const next = await call(POCKET_ENDPOINTS.tunnelSetConfig, payload);
+      setStatus(next);
+      setTunnelState(next.tunnelState ?? null);
+      return next.tunnelConfig;
+    } finally {
+      change.pending = false;
+      setSavingTunnelConfig(false);
+    }
+  };
+
+  const switchTunnelMode = async (mode) => {
+    if (mode === tunnelModeView.mode) return;
+    setError(null);
+    try {
+      const cfg = await updateTunnelConfig({ mode });
+      if (!cfg) return;
+      setTunnelCfg(mode === 'named' && (!cfg.hostname || !cfg.tokenSet)
+        ? { hostname: cfg.hostname ?? '', token: '', err: null }
+        : null);
+      setRelayCfg(mode === 'selfhosted' && (!cfg.endpoint || !cfg.relayTokenSet)
+        ? { pairing: '', err: null }
+        : null);
+    } catch (err) { setError(err.message); }
   };
   const saveNamedTunnel = async () => {
     try {
-      setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, {
+      const cfg = await updateTunnelConfig({
         mode: 'named',
         hostname: tunnelCfg?.hostname ?? '',
         token: tunnelCfg?.token || undefined, // 留空不覆盖已存 Token
-      }));
-      setTunnelCfg(null);
+      });
+      if (cfg) setTunnelCfg(null);
     } catch (err) {
       setTunnelCfg((c) => ({ ...c, err: err.message }));
+    }
+  };
+
+  const saveRelayTunnel = async () => {
+    try {
+      const cfg = await updateTunnelConfig({ mode: 'selfhosted', pairing: relayCfg?.pairing ?? '' });
+      if (cfg) setRelayCfg(null);
+    } catch (err) {
+      setRelayCfg((c) => ({ ...c, err: err.message }));
     }
   };
 
@@ -265,6 +312,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       setStatus(next);
       applyMobileRightbarSetting(next.mobileRightbarEnabled);
       setTunnelCfg(null);
+      setRelayCfg(null);
       setCustomPin(null);
       setAdvOpen(false);
       showToast(t('resetDone'));
@@ -328,7 +376,7 @@ function PocketSettingsTab({ rpcCall, t }) {
     }
   };
 
-  // 自定义访问密码（issue #33）：公网/局域网各自设固定 8–64 位密码（英文字母大小写或数字）；自定义后公网不再自动轮换。
+  // 自定义访问密码（issue #33）：公网和局域网均可使用英文字母、数字与英文符号；自定义后公网不再自动轮换。
   // customPin: { which: 'public'|'lan', value, err } | null —— 正在输入自定义密码的区块
   const [customPin, setCustomPin] = useState(null);
   const saveCustomPin = async (which) => {
@@ -356,7 +404,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       maxLength: 64,
       value: customPin?.value ?? '',
       autoFocus: true,
-      onChange: (e) => setCustomPin((c) => ({ ...c, value: e.target.value.replace(/[^a-zA-Z0-9]/g, ''), err: null })),
+      onChange: (e) => setCustomPin((c) => ({ ...c, value: e.target.value, err: null })),
       onKeyDown: (e) => { if (e.key === 'Enter') saveCustomPin(which); if (e.key === 'Escape') setCustomPin(null); },
     }),
     h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12, marginLeft: 2 }, onClick: () => saveCustomPin(which) }, t('save')),
@@ -377,8 +425,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   // 公网模式视图（issue #66）：{ mode, hostname, tokenSet }
   const tunnelModeView = status?.tunnelConfig ?? { mode: 'quick', hostname: '', tokenSet: false };
   const namedMode = tunnelModeView.mode === 'named';
-  // 模式按钮选中态高亮：固定域名模式本身，或正在编辑固定域名配置，都视为「选中」
-  const namedActive = namedMode || tunnelCfg !== null;
+  const relayMode = tunnelModeView.mode === 'selfhosted';
+  const activeTunnelMode = status?.activeTunnelMode ?? tunnelModeView.mode;
   // 后端错误消息统一为「中文 | English」混排；按当前界面语言只显示对应一半
   const errText = (msg) => {
     const s = String(msg ?? '');
@@ -401,6 +449,13 @@ function PocketSettingsTab({ rpcCall, t }) {
     background: active ? 'var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary,#4f6ef7))' : 'var(--dsw-alias-bg-layer-1,#fff)',
     color: active ? 'var(--dsw-alias-label-primary-foreground, #fff)' : 'var(--dsw-alias-label-primary,inherit)',
   });
+  const modeButton = (mode, label) => {
+    const active = tunnelModeView.mode === mode;
+    return h('button', {
+      style: modeBtnStyle(active), 'aria-pressed': active,
+      disabled: busy || savingTunnelConfig, onClick: () => switchTunnelMode(mode),
+    }, t(label));
+  };
   // iOS 风格小开关（重排后统一用：局域网总开关 / 局域网密码开关）
   const Switch = (on, onClick) => h('button', {
     role: 'switch', 'aria-checked': !!on,
@@ -533,12 +588,12 @@ function PocketSettingsTab({ rpcCall, t }) {
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
         h('span', { style: { fontWeight: 600, fontSize: 13 } }, t('wanAccess')),
         tunnelUrl
-          ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopTunnel'))
+          ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel, disabled: savingTunnelConfig }, t('stopTunnel'))
           // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
           // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
           : tunnelRestarting
-            ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopReconnect'))
-            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
+            ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel, disabled: savingTunnelConfig }, t('stopReconnect'))
+            : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting || savingTunnelConfig },
               busy || tunnelStarting ? t('opening') : t('enable')),
       ),
       tunnelRestarting
@@ -548,25 +603,29 @@ function PocketSettingsTab({ rpcCall, t }) {
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-label-secondary,#6b7280)' } },
           tunnelPhase === 'downloading'
             ? fmt(t, 'downloading', { s: elapsed(tunnelStateStarted) })
-            : fmt(t, 'connecting', { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t('slowHint') : '' }))
+            : relayMode
+              ? fmt(t, 'relayConnecting', { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t('slowHint') : '' })
+              : fmt(t, 'connecting', { s: elapsed(tunnelStateStarted), suffix: elapsed(tunnelStateStarted) > 30 ? t('slowHint') : '' }))
         : tunnelPhase === 'error'
           ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' } },
             fmt(t, 'error', { detail: errText(tunnelStateDetail) || t('unknownError') }))
           : (!tunnelUrl && !isDesktop ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t('wanOffHint')) : null),
       status
         ? h('div', null,
-          tunnelUrl ? qrArea(status.tunnelQr, tunnelUrl, namedMode ? t('namedRunningHint') : t('wanHint'), t('qrFailed')) : null,
+          tunnelUrl ? qrArea(status.tunnelQr, tunnelUrl, activeTunnelMode === 'named' ? t('namedRunningHint') : activeTunnelMode === 'selfhosted' ? t('relayRunningHint') : t('wanHint'), t('qrFailed')) : null,
           // 防钓鱼 / 别收藏（issue #82）：公网链接仅本次有效、勿收藏提示
-          tunnelUrl ? h('div', { style: { marginTop: 8, fontSize: 12, lineHeight: 1.5, borderLeft: '4px solid var(--dsw-alias-state-warn-primary,#b45309)', background: 'var(--dsw-alias-bg-layer-2,#f3f4f6)', borderRadius: 8, padding: '8px 10px' } }, t('wanEphemeralWarn')) : null,
-          // 地址模式行（随机/固定；固定域名选中或编辑时高亮）
+          tunnelUrl && activeTunnelMode === 'quick' ? h('div', { style: { marginTop: 8, fontSize: 12, lineHeight: 1.5, borderLeft: '4px solid var(--dsw-alias-state-warn-primary,#b45309)', background: 'var(--dsw-alias-bg-layer-2,#f3f4f6)', borderRadius: 8, padding: '8px 10px' } }, t('wanEphemeralWarn')) : null,
+          // 地址模式随已保存的设置高亮，表单只负责编辑当前模式。
           row(t('modeLabel'),
-            h('span', { style: { display: 'inline-flex', gap: 6 } },
-              h('button', { style: modeBtnStyle(!namedActive), onClick: namedMode ? switchToQuick : (tunnelCfg ? () => setTunnelCfg(null) : undefined) }, t('modeQuick')),
-              h('button', { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? '', token: '', err: null }) }, t('modeNamed')),
+            h('span', { style: { display: 'inline-flex', gap: 6, flexWrap: 'wrap' } },
+              modeButton('quick', 'modeQuick'),
+              modeButton('named', 'modeNamed'),
+              modeButton('selfhosted', 'modeSelfHosted'),
             ),
             h('div', { style: { marginTop: 6 } },
-              // 刚保存固定域名但当前连接仍是随机域名：需关闭后重新开启才生效
-              namedMode && /trycloudflare\.com/i.test(tunnelUrl ?? '') ? h('div', { style: { ...styles.warn } }, t('namedTakeEffect')) : null,
+              // 同一模式下修改地址，现有连接使用原地址直至下次开启。
+              relayMode && tunnelUrl && tunnelUrl !== tunnelModeView.endpoint ? h('div', { style: { ...styles.warn } }, t('relayTakeEffect')) : null,
+              namedMode && tunnelUrl && tunnelUrl !== `https://${tunnelModeView.hostname}` ? h('div', { style: { ...styles.warn } }, t('namedTakeEffect')) : null,
               // 固定域名：已保存摘要 + 修改入口（非编辑态）
               namedMode && !tunnelCfg ? h('div', { style: { ...styles.muted } },
                 fmt(t, 'namedSummary', { host: tunnelModeView.hostname || '—', token: tunnelModeView.tokenSet ? t('namedTokenSet') : t('namedTokenMissing') }),
@@ -575,7 +634,7 @@ function PocketSettingsTab({ rpcCall, t }) {
                 !tunnelModeView.tokenSet || !tunnelModeView.hostname ? h('div', { style: { marginTop: 2, color: 'var(--dsw-alias-state-error-primary,#dc2626)' } }, t('namedNeedCfg')) : null,
               ) : null,
               // 固定域名：编辑表单（域名 + Tunnel Token，Token 留空保持不变）
-              tunnelCfg ? h('div', { style: { marginTop: 6, fontSize: 12, color: 'var(--dsw-alias-label-secondary,#6b7280)', lineHeight: 1.6 } },
+              namedMode && tunnelCfg ? h('div', { style: { marginTop: 6, fontSize: 12, color: 'var(--dsw-alias-label-secondary,#6b7280)', lineHeight: 1.6 } },
                 h('div', null,
                   t('namedHostnameLabel'),
                   h('input', {
@@ -598,12 +657,38 @@ function PocketSettingsTab({ rpcCall, t }) {
                   }),
                 ),
                 h('div', { style: { marginTop: 6, display: 'flex', gap: 8 } },
-                  h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12 }, onClick: saveNamedTunnel }, t('save')),
+                  h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12 }, onClick: saveNamedTunnel, disabled: savingTunnelConfig }, t('save')),
                   h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12 }, onClick: () => setTunnelCfg(null) }, t('cancel')),
                 ),
                 h('div', { style: { ...styles.muted, marginTop: 6 } }, t('namedHow')),
                 h('div', { style: { marginTop: 2, fontSize: 11, color: 'var(--dsw-alias-state-warn-primary,#b45309)', lineHeight: 1.5 } }, t('namedSecurity')),
                 tunnelCfg.err ? h('div', { style: { color: 'var(--dsw-alias-state-error-primary,#dc2626)', marginTop: 4 } }, errText(tunnelCfg.err)) : null,
+              ) : null,
+              // 自建服务器访问：已保存摘要 + 修改入口（非编辑态）
+              relayMode && !relayCfg ? h('div', { style: { ...styles.muted } },
+                fmt(t, 'relaySummary', { endpoint: tunnelModeView.endpoint || '—', key: tunnelModeView.relayTokenSet ? t('relayKeySet') : t('relayKeyMissing') }),
+                h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12, marginLeft: 8 }, onClick: () => setRelayCfg({ pairing: '', err: null }) }, t('relayEdit')),
+                h('div', { style: { ...styles.muted, marginTop: 4 } }, t('relayHow')),
+                !tunnelModeView.endpoint || !tunnelModeView.relayTokenSet ? h('div', { style: { marginTop: 2, color: 'var(--dsw-alias-state-error-primary,#dc2626)' } }, t('relayNeedCfg')) : null,
+              ) : null,
+              // 自建服务器：一个输入框粘贴云服务器的配对链接，自动解析地址和接入密钥。
+              relayMode && relayCfg ? h('div', { style: { marginTop: 6, fontSize: 12, color: 'var(--dsw-alias-label-secondary,#6b7280)', lineHeight: 1.6 } },
+                h('div', null,
+                  t('relayPairingLabel'),
+                  h('input', {
+                    style: { margin: '4px 0 0 6px', padding: '4px 8px', fontSize: 13, border: '1px solid var(--dsw-alias-border-l2,#d1d5db)', borderRadius: 6, outline: 'none', width: 380, maxWidth: '100%', fontFamily: 'ui-monospace,Menlo,monospace' },
+                    type: 'password', placeholder: t('relayPairingPlaceholder'), value: relayCfg.pairing ?? '', autoFocus: true, autoComplete: 'off', spellCheck: false,
+                    onChange: (e) => setRelayCfg((c) => ({ ...c, pairing: e.target.value.trim(), err: null })),
+                    onKeyDown: (e) => { if (e.key === 'Enter') saveRelayTunnel(); if (e.key === 'Escape') setRelayCfg(null); },
+                  }),
+                ),
+                h('div', { style: { marginTop: 6, display: 'flex', gap: 8 } },
+                  h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12 }, onClick: saveRelayTunnel, disabled: savingTunnelConfig }, t('save')),
+                  h('button', { style: { ...styles.btn, height: 26, padding: '0 10px', fontSize: 12 }, onClick: () => setRelayCfg(null) }, t('cancel')),
+                ),
+                h('div', { style: { ...styles.muted, marginTop: 6 } }, t('relayHow')),
+                h('div', { style: { marginTop: 2, fontSize: 11, color: 'var(--dsw-alias-state-warn-primary,#b45309)', lineHeight: 1.5 } }, t('relaySecurity')),
+                relayCfg.err ? h('div', { style: { color: 'var(--dsw-alias-state-error-primary,#dc2626)', marginTop: 4 } }, errText(relayCfg.err)) : null,
               ) : null,
             ),
           ),
@@ -618,7 +703,7 @@ function PocketSettingsTab({ rpcCall, t }) {
               h('div', { style: { marginTop: 6 } },
                 customPin?.which === 'public' ? customPinRow('public') : null,
                 status?.publicPinCustom ? h('div', { style: { ...styles.warn } }, t('pinCustomHint')) : null,
-                namedMode ? h('div', { style: { ...styles.warn } }, t('namedSecurity')) : null))
+                namedMode ? h('div', { style: { ...styles.warn } }, t('namedSecurity')) : relayMode ? h('div', { style: { ...styles.warn } }, t('relaySecurity')) : null))
             : null,
         )
         : null,

@@ -103,13 +103,14 @@ test('PIN 自定义标记（issue #33）：默认 false，设置/清除持久化
   assert.equal(pinCustom('lan'), false, '互不影响');
 }));
 
-test('setCustomPin / rotateAccessToken（issue #33）：8–64 位字母数字自定义 + 自定义后公网不轮换；非法输入抛错', () => withHome(async () => {
+test('setCustomPin / rotateAccessToken（issue #33）：支持 8–64 位英文字母、数字和符号，自定义后公网不轮换', () => withHome(async () => {
   const { setCustomPin, rotateAccessToken, getAccessToken } = await import('../lib/index.js');
   const { pinCustom } = await import('../lib/settings.mjs');
   // 非法输入
-  assert.throws(() => setCustomPin('public', '1234567'), /8–64 位英文字母或数字/, '少于 8 位拒绝');
-  assert.throws(() => setCustomPin('public', 'abc$ef12'), /8–64 位英文字母或数字/, '特殊符号拒绝');
-  assert.throws(() => setCustomPin('public', 'a'.repeat(65)), /8–64 位英文字母或数字/, '超过 64 位拒绝');
+  assert.throws(() => setCustomPin('public', '1234567'), /8–64 位/, '少于 8 位拒绝');
+  assert.throws(() => setCustomPin('public', 'ab 3ef12'), /不能包含空格/, '空格拒绝');
+  assert.throws(() => setCustomPin('public', 'abc中ef12'), /8–64 位/, '非 ASCII 拒绝');
+  assert.throws(() => setCustomPin('public', 'a'.repeat(65)), /8–64 位/, '超过 64 位拒绝');
   assert.throws(() => setCustomPin('other', '12345678'), /未知/, '未知类型拒绝');
   // 合法自定义：公网（纯数字）
   assert.equal(setCustomPin('public', '88886666'), '88886666', '公网自定义成功（纯数字）');
@@ -121,6 +122,10 @@ test('setCustomPin / rotateAccessToken（issue #33）：8–64 位字母数字�
   // 合法自定义：公网（字母 + 数字混合，大小写均可）
   assert.equal(setCustomPin('public', 'aB3xY9k2'), 'aB3xY9k2', '公网自定义成功（字母数字混合）');
   assert.equal(getAccessToken(), 'aB3xY9k2', '混合密码已写入');
+  const symbolPin = 'Ab3!+&=%#def';
+  assert.equal(setCustomPin('public', symbolPin), symbolPin, '接受可打印的英文符号');
+  assert.equal(getAccessToken(), symbolPin, '原样读取含符号的公网密码');
+  assert.equal(rotateAccessToken(), symbolPin, '开启公网时保留含符号的密码');
   const longPin = 'Ab3'.repeat(21) + 'Z';
   assert.equal(longPin.length, 64, '测试密码为 64 位');
   assert.equal(setCustomPin('public', longPin), longPin, '64 位自定义密码成功');
@@ -143,7 +148,25 @@ test('隧道模式（issue #66）：默认 quick，可切 named/quick，非法�
   assert.equal(tunnelMode(), 'named', '命名模式持久化');
   assert.equal(setTunnelMode('quick'), 'quick', '切回快速隧道');
   assert.equal(tunnelMode(), 'quick', '快速模式持久化');
-  assert.throws(() => setTunnelMode('other'), /quick 或 named/, '非法模式拒绝');
+  assert.throws(() => setTunnelMode('other'), /quick、named 或 selfhosted/, '非法模式拒绝');
+}));
+
+test('自建中继配对配置成组保存，输入无效时保留原设置', () => withHome(async () => {
+  const { parseSelfHostedPairing, selfHostedEndpoint, selfHostedToken, setSelfHostedConfig, tunnelMode } = await import('../lib/settings.mjs');
+  const token = 'A'.repeat(32);
+  const address = 'https://relay.example.com:18444';
+  setSelfHostedConfig({ pairing: `${address}/#key=${token}` });
+  assert.equal(tunnelMode(), 'selfhosted');
+  assert.equal(selfHostedEndpoint(), address);
+  assert.equal(selfHostedToken(), token);
+  assert.throws(() => setSelfHostedConfig({ endpoint: 'https://other.example.com' }), /同时提供/);
+  assert.throws(() => setSelfHostedConfig({ endpoint: 'https://other.example.com', relayToken: 'bad' }), /密钥格式/);
+  assert.throws(() => parseSelfHostedPairing(`${address}/?key=${token}`), /配对链接格式/);
+  assert.throws(() => setSelfHostedConfig({ pairing: `https://127.0.0.1:18444/#key=${token}` }), /公网地址/);
+  assert.throws(() => setSelfHostedConfig({ pairing: `https://relay.localhost/#key=${token}` }), /公网地址/);
+  assert.throws(() => setSelfHostedConfig({ pairing: `https://relay.example.com:0/#key=${token}` }), /端口/);
+  assert.equal(selfHostedEndpoint(), address);
+  assert.equal(selfHostedToken(), token);
 }));
 
 test('Tunnel Token（issue #66）：设置/清除持久化；过短/非法字符拒绝', () => withHome(async () => {

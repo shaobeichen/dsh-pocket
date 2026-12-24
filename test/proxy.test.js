@@ -2,6 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { createServer, request as httpRequest } from 'node:http';
 import { connect } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -849,86 +850,77 @@ test('局域网访问总开关：关闭后拦截局域网 Host（403 提示页�
   }
 });
 
-test('登录速率限制（issue #40 改进版 A）：单 IP 失败达阈值锁、429 + 提示；cf-connecting-ip 独立计数；成功清空；全局锁', async () => {
-  const http = await import('node:http');
-  const TOKEN = '12345678';
-  const up = createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'text/html' });
-    res.end('<html><body>dsh</body></html>');
-  });
-  await new Promise((r) => up.listen(0, '127.0.0.1', r));
-  const makeProxy = (rateLimit) => createPocketProxy({
+test('登录锁只限制同一 IP 的新登录，其他 IP 和已认证会话继续工作', async (t) => {
+  const TOKEN = 'Ab3!+&=%#def';
+  const HOST = 'abc.trycloudflare.com';
+  const IP = '10.0.0.1';
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const up = await fakeUpstream();
+  const proxy = await createPocketProxy({
     port: 0, host: '127.0.0.1',
-    upstream: { host: '127.0.0.1', port: up.address().port },
-    auth: { getToken: () => TOKEN, isProtected: () => true },
-    rateLimit,
+    upstream: { host: '127.0.0.1', port: up.port },
+    auth: { getToken: () => TOKEN, isProtected: () => true, sessionKey: '测试会话' },
   });
-  const makeLogin = (p) => (ip, pin) => new Promise((resolve, reject) => {
-    const req = http.request({
-      host: '127.0.0.1', port: p, method: 'POST', path: '/pocket-login',
-      headers: { Host: 'abc.trycloudflare.com', 'Content-Type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': ip },
+  const login = (ip, pin, cookie = '') => new Promise((resolve, reject) => {
+    const req = httpRequest({
+      host: '127.0.0.1', port: proxy.port, method: 'POST', path: '/pocket-login',
+      headers: { Host: HOST, 'Content-Type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': ip, Cookie: cookie },
     }, (res) => {
       const chunks = [];
       res.on('data', (c) => chunks.push(c));
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }));
     });
     req.on('error', reject);
-    req.write('token=' + pin);
+    req.write(new URLSearchParams({ token: pin }).toString());
     req.end();
   });
 
-  // --- 实例 1：单 IP 锁（3 次/5 秒），全局阈值拉高避免干扰 ---
-  const proxy = await makeProxy({ windowMs: 60_000, maxFailures: 3, lockMs: 5_000, globalMaxFailures: 100, globalLockMs: 3_000 });
-  const login = makeLogin(proxy.port);
+  const openWs = (cookie, path) => new WebSocket(`ws://127.0.0.1:${proxy.port}${path}`, {
+    headers: { Host: HOST, 'cf-connecting-ip': IP, Cookie: cookie }, handshakeTimeout: 3_000,
+  });
+  let existingSocket;
+  let reconnectedSocket;
   try {
-    // 1) IP-A 连续失败 3 次 → 锁定：第 4 次 429 + retry-after + 锁定文案
-    for (let i = 0; i < 3; i++) {
-      const r = await login('10.0.0.1', '00000000');
-      assert.equal(r.status, 200, `第 ${i + 1} 次失败返回登录页`);
-      assert.ok(r.body.includes('密码错误'), '错误提示');
-    }
-    const r4 = await login('10.0.0.1', '00000000');
-    assert.equal(r4.status, 429, '超过阈值被锁 429');
-    assert.ok(String(r4.headers['retry-after'] ?? '').length > 0, '带 retry-after');
-    assert.ok(r4.body.includes('尝试次数过多'), '锁定提示文案');
+    const authorized = await login(IP, TOKEN);
+    assert.equal(authorized.status, 302, '含符号密码可以登录');
+    const cookie = authorized.headers['set-cookie'][0].split(';')[0];
+    existingSocket = openWs(cookie, '/api/events.mux');
+    await once(existingSocket, 'open');
 
-    // 2) 不同 cf-connecting-ip 独立计数：IP-B 不受 IP-A 锁影响，可正常尝试
-    const rb1 = await login('10.0.0.2', '00000000');
-    assert.equal(rb1.status, 200, 'IP-B 未被连坐');
-
-    // 3) 成功登录清空该 IP 计数：IP-C 失败 2 次 → 正确密码成功 → 再失败 3 次才锁
-    await login('10.0.0.3', '00000000');
-    await login('10.0.0.3', '00000000');
-    const rcOk = await login('10.0.0.3', TOKEN);
-    assert.equal(rcOk.status, 302, '正确密码登录成功');
-    for (let i = 0; i < 2; i++) {
-      const r = await login('10.0.0.3', '00000000');
-      assert.equal(r.status, 200, '清空后重新计数（前 2 次失败不锁）');
+    for (let i = 0; i < 5; i++) {
+      const r = await login(IP, '00000000');
+      assert.equal(r.status, 200);
+      assert.ok(r.body.includes(i === 4 ? '尝试次数过多' : '密码错误'));
     }
-    const rc3 = await login('10.0.0.3', '00000000');
-    assert.equal(rc3.status, 200, '第 3 次失败触发锁（本次响应仍为错误提示）');
-    const rc4 = await login('10.0.0.3', '00000000');
-    assert.equal(rc4.status, 429, '清空后累计 3 次失败，下次请求被锁');
+    const denied = await login(IP, TOKEN);
+    assert.equal(denied.status, 429, '锁定期内正确密码也不能建立新会话');
+    assert.equal(denied.headers['retry-after'], '60');
+
+    // 其他来源超过旧的全局阈值，仍可建立新会话。
+    for (let i = 2; i < 53; i++) {
+      assert.equal((await login(`10.0.0.${i}`, '00000000')).status, 200);
+    }
+    assert.equal((await login('10.0.0.53', TOKEN)).status, 302);
+
+    // 已有认证 Cookie 优先，已有连接和重新握手均可继续。
+    const api = await requestWithHost(proxy.port, '/api/check?token=stale', HOST, { Cookie: cookie, 'cf-connecting-ip': IP });
+    assert.equal(api.status, 200);
+    assert.equal((await login(IP, '00000000', cookie)).headers.location, '/');
+    const echo = once(existingSocket, 'message');
+    existingSocket.send('已登录');
+    assert.equal(String((await echo)[0]), 'echo:已登录');
+    reconnectedSocket = openWs(cookie, '/api/events.mux?token=stale');
+    await once(reconnectedSocket, 'open');
+
+    t.mock.timers.tick(59_999);
+    assert.equal((await login(IP, TOKEN)).status, 429, '满 60 秒之前仍锁定');
+    t.mock.timers.tick(1);
+    assert.equal((await login(IP, TOKEN)).status, 302, '满 60 秒自动解锁');
   } finally {
+    existingSocket?.terminate();
+    reconnectedSocket?.terminate();
     await proxy.close();
-  }
-
-  // --- 实例 2：全局锁（3 次/3 秒）——分布式扫描（换 IP）也会被全局阈值拦下 ---
-  const proxy2 = await makeProxy({ windowMs: 60_000, maxFailures: 99, lockMs: 5_000, globalMaxFailures: 3, globalLockMs: 3_000 });
-  const login2 = makeLogin(proxy2.port);
-  try {
-    for (let i = 0; i < 2; i++) {
-      const r = await login2(`10.1.0.${i + 1}`, '00000000');
-      assert.equal(r.status, 200, `全局第 ${i + 1} 次失败正常`);
-    }
-    const r3 = await login2('10.1.0.99', '00000000'); // 第 3 个不同 IP → 触发全局锁（本次响应仍为错误提示）
-    assert.equal(r3.status, 200, '全局第 3 次失败触发锁');
-    const r4 = await login2('10.1.0.100', '00000000'); // 新 IP → 被全局锁拦下
-    assert.equal(r4.status, 429, '新 IP 也被全局锁拦截（防换 IP 绕过）');
-    assert.ok(r4.body.includes('尝试次数过多'), '全局锁提示');
-  } finally {
-    await proxy2.close();
-    await new Promise((r) => up.close(r));
+    await new Promise((r) => up.server.close(r));
   }
 });
 
@@ -940,7 +932,7 @@ test('并发登录请求在读取 body 后重新检查限速，不能批量穿�
     host: '127.0.0.1',
     upstream: { host: '127.0.0.1', port: up.address().port },
     auth: { getToken: () => '87654321', isProtected: () => true, sessionKey: 'test-session-key' },
-    rateLimit: { windowMs: 60_000, maxFailures: 3, lockMs: 60_000, globalMaxFailures: 3, globalLockMs: 60_000 },
+    rateLimit: { windowMs: 60_000, maxFailures: 3, lockMs: 60_000 },
   });
   try {
     const pending = Array.from({ length: 20 }, (_, index) => {
@@ -992,7 +984,7 @@ test('issue #90：?token= 与 WS 的密码尝试同样计入限速（堵掉可�
     port: 0, host: '127.0.0.1',
     upstream: { host: '127.0.0.1', port: up.address().port },
     auth: { getToken: () => TOKEN, isProtected: () => true, sessionKey: 'k' },
-    rateLimit: { windowMs: 60_000, maxFailures: 3, lockMs: 5_000, globalMaxFailures: 100, globalLockMs: 3_000 },
+    rateLimit: { windowMs: 60_000, maxFailures: 3, lockMs: 5_000 },
   });
 
   /** 以 ?token= 猜一次密码（模拟扫码/分享链接直达的那条通道）。 */
@@ -2034,10 +2026,31 @@ test('评审 P2：学到与计算名不同的 cookie 名后，计算名自动作
   }
 });
 
+test('登录失败采用滚动窗口，锁期间继续提交不延长锁定', async (t) => {
+  const { createRateLimiter } = await import('../lib/proxy.mjs');
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  const limiter = createRateLimiter();
+
+  limiter.record('192.0.2.10');
+  t.mock.timers.tick(59_000);
+  for (let i = 0; i < 3; i++) limiter.record('192.0.2.10');
+  t.mock.timers.tick(2_000);
+  limiter.record('192.0.2.10');
+  assert.equal(limiter.status('192.0.2.10').locked, false, '首条失败已过期，此时窗口中只有四条失败');
+  limiter.record('192.0.2.10');
+  assert.deepEqual(limiter.status('192.0.2.10'), { locked: true, retryAfter: 60 });
+  t.mock.timers.tick(59_000);
+  limiter.record('192.0.2.10');
+  assert.equal(limiter.status('192.0.2.10').retryAfter, 1);
+  t.mock.timers.tick(1_000);
+  assert.equal(limiter.status('192.0.2.10').locked, false);
+  limiter.record('192.0.2.10');
+  assert.equal(limiter.status('192.0.2.10').locked, false, '解锁后从第一次失败重新计数');
+});
+
 test('评审 P2：ipLocks 有过期清理与 2000 条上限，不无限增长', async () => {
   const { createRateLimiter } = await import('../lib/proxy.mjs');
-  // 关掉全局锁（globalMaxFailures 拉满），否则 50 次后全局锁定，单 IP 断言无从谈起
-  const limiter = createRateLimiter({ maxFailures: 1, lockMs: 60_000, globalMaxFailures: Infinity });
+  const limiter = createRateLimiter({ maxFailures: 1, lockMs: 60_000 });
   limiter.record('victim-a'); // 第一个锁
   assert.equal(limiter.status('victim-a').locked, true);
   // 制造 3000 个不同 IP 的锁 → 超限后最旧的被丢弃
@@ -2045,7 +2058,7 @@ test('评审 P2：ipLocks 有过期清理与 2000 条上限，不无限增长', 
   assert.equal(limiter.status('victim-a').locked, false, '最旧的锁条目被上限清理丢弃');
   assert.equal(limiter.status('ip-2999').locked, true, '新条目仍然有效');
   // 过期锁：status 读到已过期的条目顺手清理，返回未锁
-  const limiter2 = createRateLimiter({ maxFailures: 1, lockMs: 20, globalMaxFailures: Infinity });
+  const limiter2 = createRateLimiter({ maxFailures: 1, lockMs: 20 });
   limiter2.record('short-lived');
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(limiter2.status('short-lived').locked, false, '过期锁不再命中');

@@ -28,6 +28,7 @@ async function fixture(t) {
   });
   let starts = 0;
   let restores = 0;
+  let relayStops = 0;
   const originalInfo = console.info;
   t.mock.method(console, 'info', (message, ...args) => {
     if (message.includes('public tunnel auto-restored')) restores += 1;
@@ -60,6 +61,10 @@ async function fixture(t) {
         starts += 1;
         return { url: 'https://example.trycloudflare.com', kill() {} };
       },
+      startSelfHostedTunnel: async ({ endpoint }) => {
+        starts += 1;
+        return { url: endpoint, kill() { relayStops += 1; } };
+      },
       lanIPv4: () => '192.168.1.2',
       lanCandidates: async () => ['192.168.1.2'],
       encodeQr: async () => 'data:qr',
@@ -72,7 +77,7 @@ async function fixture(t) {
       dispose,
     };
   }
-  return { dir, mount, hasMarker, starts: () => starts, restores: () => restores };
+  return { dir, mount, hasMarker, starts: () => starts, restores: () => restores, relayStops: () => relayStops };
 }
 
 for (const desktop of [false, true]) {
@@ -106,4 +111,49 @@ test('plugin entry preserves an explicit persistence home override', async (t) =
   assert.equal((await entry.call(POCKET_ENDPOINTS.tunnelStart, { disclaimer: true })).ok, true);
   await waitFor(() => f.hasMarker(override), 'explicit persistence home was not used');
   assert.equal(await f.hasMarker(), false, 'DSH_HOME must not replace an explicit home');
+});
+
+test('切换公网模式停止旧隧道并保留配对，切回后可直接开启', async (t) => {
+  const f = await fixture(t);
+  const entry = f.mount({ desktop: true });
+  await entry.ready();
+  const { tunnelSetConfig, tunnelStart } = POCKET_ENDPOINTS;
+  const relay = 'https://relay.example.test:18444';
+  const key = 'relay-test-key'.padEnd(32, '_');
+  assert.equal((await entry.call(tunnelSetConfig, { mode: 'selfhosted', pairing: `${relay}/#key=${key}` })).ok, true);
+  const start = () => entry.call(tunnelStart, { disclaimer: true });
+  const running = await start();
+  assert.equal(running.ok, true);
+  assert.equal(running.value.tunnelUrl, relay);
+  assert.equal(running.value.tunnelQr, 'data:qr');
+  await waitFor(() => f.hasMarker(), '开启公网后应写入恢复标记');
+
+  const invalid = await entry.call(tunnelSetConfig, { mode: 'named', hostname: 'invalid' });
+  assert.equal(invalid.ok, false);
+  assert.equal(f.relayStops(), 0);
+
+  for (const mode of ['named', 'quick', 'selfhosted']) {
+    const switched = await entry.call(tunnelSetConfig, { mode });
+    assert.equal(switched.ok, true);
+    const { tunnelConfig, tunnelRunning, tunnelUrl, tunnelQr, activeTunnelMode, tunnelState } = switched.value;
+    assert.equal(tunnelConfig.mode, mode);
+    assert.equal(tunnelConfig.endpoint, relay);
+    assert.equal(tunnelConfig.relayTokenSet, true);
+    assert.equal(tunnelRunning, false);
+    assert.equal(tunnelUrl, null);
+    assert.equal(tunnelQr, null);
+    assert.equal(activeTunnelMode, null);
+    assert.equal(tunnelState.phase, 'idle');
+  }
+  assert.equal(f.relayStops(), 1);
+  assert.equal(f.starts(), 1);
+  await waitFor(async () => !await f.hasMarker(), '切换模式后应清除恢复标记');
+  assert.equal((await entry.call(tunnelStart)).ok, false);
+  assert.equal((await start()).value.tunnelUrl, relay);
+  assert.equal(f.starts(), 2);
+
+  const unchanged = await entry.call(tunnelSetConfig, { mode: 'selfhosted', pairing: '' });
+  assert.equal(unchanged.ok, true);
+  assert.equal(unchanged.value.tunnelUrl, relay);
+  assert.equal(f.relayStops(), 1);
 });

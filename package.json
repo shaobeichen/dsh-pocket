@@ -17,6 +17,7 @@
     "bin",
     "lib",
     "client",
+    "deploy/relay",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
@@ -28,14 +29,14 @@
     "test:local": "node --test --test-timeout=300000 \"test/local/*.test.js\""
   },
   "dependencies": {
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
   },
   "devDependencies": {
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "esbuild": "^0.25.9",
-    "semantic-release": "^24.2.9",
-    "ws": "^8.18.0"
+    "semantic-release": "^24.2.9"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1"
