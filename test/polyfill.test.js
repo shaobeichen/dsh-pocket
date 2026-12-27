@@ -1,7 +1,9 @@
 // 代理注入的浏览器 polyfill（RANDOM_UUID_POLYFILL）行为测试：
 // 1. crypto.randomUUID（非安全上下文缺失时安装）
 // 2. AbortSignal.any（issue #53：Android 厂商浏览器/WebView 无原生实现时安装）
-// 3. let location 遮蔽 + Proxy 伪装 hostname（issue #58：局域网 settings isLoopback）
+// 3. Promise.withResolvers（issue #243：Chrome < 119 缺失）
+// 4. AbortSignal.prototype.throwIfAborted / Object.hasOwn / Array.prototype.at
+//    （DSH 0.3 连接层直接调用，Chrome < 100 / < 93 / < 92 缺失时页面永久重连）
 // 用 node:vm 模拟浏览器全局执行脚本字符串（self 指向 node 全局，删除原生 any 模拟缺失）。
 
 import { test } from 'node:test';
@@ -125,5 +127,93 @@ test('polyfill（issue #243）：原生 Promise.withResolvers 存在时不覆盖
     assert.equal(Promise.withResolvers, orig, '不覆盖原生实现');
   } finally {
     Promise.withResolvers = orig;
+  }
+});
+
+test('polyfill（DSH 0.3 连接层）：注入内容包含 throwIfAborted / Object.hasOwn / Array.prototype.at 补丁', () => {
+  assert.ok(RANDOM_UUID_POLYFILL.includes('throwIfAborted'), '含 AbortSignal.prototype.throwIfAborted polyfill');
+  assert.ok(RANDOM_UUID_POLYFILL.includes("Object.defineProperty(O,'hasOwn'"), '含 Object.hasOwn polyfill');
+  assert.ok(RANDOM_UUID_POLYFILL.includes("Object.defineProperty(A.prototype,'at'"), '含 Array.prototype.at polyfill');
+});
+
+test('polyfill（DSH 0.3 连接层）：原生 throwIfAborted / Object.hasOwn / at 存在时不覆盖', () => {
+  const origThrowIfAborted = AbortSignal.prototype.throwIfAborted;
+  const origHasOwn = Object.hasOwn;
+  const origAt = Array.prototype.at;
+  try {
+    runPolyfill();
+    assert.equal(AbortSignal.prototype.throwIfAborted, origThrowIfAborted, '不覆盖原生 throwIfAborted');
+    assert.equal(Object.hasOwn, origHasOwn, '不覆盖原生 Object.hasOwn');
+    assert.equal(Array.prototype.at, origAt, '不覆盖原生 Array.prototype.at');
+  } finally {
+    AbortSignal.prototype.throwIfAborted = origThrowIfAborted;
+    Object.hasOwn = origHasOwn;
+    Array.prototype.at = origAt;
+  }
+});
+
+test('polyfill（DSH 0.3 连接层）：缺失 throwIfAborted 时安装且行为正确', () => {
+  const orig = AbortSignal.prototype.throwIfAborted;
+  try {
+    delete AbortSignal.prototype.throwIfAborted; // 模拟 Chrome < 100
+    runPolyfill();
+    assert.equal(typeof AbortSignal.prototype.throwIfAborted, 'function', '缺失时安装 throwIfAborted');
+
+    const live = new AbortController();
+    assert.doesNotThrow(() => live.signal.throwIfAborted(), '未中止时不抛错');
+
+    const reason = new Error('stop-now');
+    const controller = new AbortController();
+    controller.abort(reason);
+    let thrown;
+    try { controller.signal.throwIfAborted(); } catch (error) { thrown = error; }
+    assert.equal(thrown, reason, '已中止时抛出原始 reason');
+
+    // Chrome 92–97 没有 AbortSignal.prototype.reason：降级为 AbortError，而不是抛出 undefined
+    let fallback;
+    try { AbortSignal.prototype.throwIfAborted.call({ aborted: true }); } catch (error) { fallback = error; }
+    assert.equal(fallback?.name, 'AbortError', '没有 reason 时抛出 AbortError');
+  } finally {
+    AbortSignal.prototype.throwIfAborted = orig;
+  }
+});
+
+test('polyfill（DSH 0.3 连接层）：缺失 Object.hasOwn 时安装且行为正确', () => {
+  const orig = Object.hasOwn;
+  try {
+    delete Object.hasOwn; // 模拟 Chrome < 93
+    runPolyfill();
+    assert.equal(typeof Object.hasOwn, 'function', '缺失时安装 Object.hasOwn');
+    assert.equal(Object.hasOwn({ a: 1 }, 'a'), true, '自有属性命中');
+    assert.equal(Object.hasOwn({ a: 1 }, 'b'), false, '不存在返回 false');
+    const inherited = Object.create({ x: 1 });
+    inherited.y = 2;
+    assert.equal(Object.hasOwn(inherited, 'x'), false, '继承属性不算自有');
+    assert.equal(Object.hasOwn(inherited, 'y'), true, '自有属性命中');
+    assert.equal(Object.hasOwn('abc', 1), true, '原始值按规范装箱');
+    // vm 里新建的 TypeError 属于另一个 realm，按 name 判断
+    assert.throws(() => Object.hasOwn(null, 'x'), (error) => error?.name === 'TypeError', 'null/undefined 抛 TypeError');
+  } finally {
+    Object.hasOwn = orig;
+  }
+});
+
+test('polyfill（DSH 0.3 连接层）：缺失 Array.prototype.at 时安装且行为正确', () => {
+  const orig = Array.prototype.at;
+  try {
+    delete Array.prototype.at; // 模拟 Chrome < 92
+    runPolyfill();
+    assert.equal(typeof Array.prototype.at, 'function', '缺失时安装 Array.prototype.at');
+    assert.equal([1, 2, 3].at(-1), 3, '负索引从末尾取');
+    assert.equal([1, 2, 3].at(0), 1, '正索引从头取');
+    assert.equal([1, 2, 3].at(1.9), 2, '正小数向下取整');
+    assert.equal([1, 2, 3].at(-1.2), 3, '负小数向零取整');
+    assert.equal([1, 2, 3].at(NaN), 1, 'NaN 当 0');
+    assert.equal([1, 2, 3].at(3), undefined, '越界返回 undefined');
+    assert.equal([1, 2, 3].at(-4), undefined, '负索引越界返回 undefined');
+    assert.equal([1, 2, 3].at(Infinity), undefined, 'Infinity 越界返回 undefined');
+    assert.equal([1, 2, 3].at(-Infinity), undefined, '-Infinity 越界返回 undefined');
+  } finally {
+    Array.prototype.at = orig;
   }
 });
