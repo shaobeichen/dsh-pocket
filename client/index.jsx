@@ -768,23 +768,14 @@ function PocketPanelIcon({ size }) {
 }
 
 // 侧边栏主面板「手机访问」头部下方的紧凑赞助展示区：文案对应 README 的「❤️ 赞助商」段落。
-// 当前尚无赞助商，仅占位纯展示——不放任何链接、按钮或微信号，只留邮箱文本；整体高度
-// 控制在原独立卡片的一半左右，作为设置卡片内的一条浅色信息带。
+// 纯展示——不放任何链接、按钮或微信号，只留邮箱文本；用与卡片其他区块一致的上分隔线
+// 与上方隔开，不显示「暂无赞助商」之类的空态文案。
 const SPONSOR_EMAIL = 'shaobeichen@outlook.com';
 
 function SponsorCard({ t }) {
-  return h('div', {
-    style: {
-      boxSizing: 'border-box',
-      marginTop: 16,
-      padding: '10px 12px',
-      background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)',
-      borderRadius: 8,
-    },
-  },
-    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+  return h('div', { style: styles.block },
+    h('div', null,
       h('strong', { style: { fontSize: 13 } }, t('sponsorTitle')),
-      h('span', { style: styles.muted }, t('sponsorEmpty')),
     ),
     h('div', { style: { ...styles.muted, marginTop: 4 } },
       t('sponsorCta'),

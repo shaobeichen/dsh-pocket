@@ -166,8 +166,9 @@ test('侧边栏主面板单栏居中，赞助区紧凑地插在手机访问头�
   const sponsor = settingsTab.props.sponsorSlot;
   assert.ok(sponsor, '赞助区通过 slot 插进设置卡片内部');
   const sponsorCard = sponsor.type(sponsor.props);
-  assert.equal(sponsorCard.props.style.padding, '10px 12px', '高度压成紧凑信息带');
-  assert.equal(sponsorCard.props.style.marginTop, 16, '与手机访问头部留出间距');
+  assert.equal(sponsorCard.props.style.borderTop, '1px solid var(--dsw-alias-border-l2,#e5e7eb)', '上方加分隔线与头部隔开');
+  assert.equal(sponsorCard.props.style.marginTop, 16, '与上方留出间距');
+  assert.equal(sponsorCard.props.style.background, undefined, '不另起底色块，沿用卡片内区块样式');
 
   // 位置守卫：紧跟头部（starCta）之后、局域网访问（lanAccess）之前
   const src = readFileSync(new URL('../client/index.jsx', import.meta.url), 'utf8');
@@ -196,5 +197,6 @@ test('侧边栏主面板单栏居中，赞助区紧凑地插在手机访问头�
   assert.match(joined, /shaobeichen@outlook\.com/, '只留赞助联系邮箱');
   assert.doesNotMatch(joined, /微信|WeChat|shaobeichen01/i, '不放微信号');
   assert.ok(texts.includes('T:sponsorTitle') && texts.includes('T:sponsorCta')
-    && texts.includes('T:sponsorThanks') && texts.includes('T:sponsorEmpty'), '文案走 pocket 词典');
+    && texts.includes('T:sponsorThanks'), '文案走 pocket 词典');
+  assert.ok(!texts.includes('T:sponsorEmpty'), '不显示「暂无赞助商」空态文案');
 });

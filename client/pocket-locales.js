@@ -113,7 +113,6 @@ export const zh = {
   'sponsorTitle': '❤️ 赞助商',
   'sponsorCta': '想让你的品牌出现在这里？欢迎邮件联系：',
   'sponsorThanks': '感谢以下赞助商对 dsh-pocket 持续开发的支持：',
-  'sponsorEmpty': '暂无赞助商，虚位以待',
 }
 
 /** English dictionary, key-identical to the Chinese source of truth. */
@@ -227,7 +226,6 @@ export const en = {
   'sponsorTitle': '❤️ Sponsors',
   'sponsorCta': 'Want your brand here? Reach out by email:',
   'sponsorThanks': 'Thanks to the following sponsors for supporting the continued development of dsh-pocket:',
-  'sponsorEmpty': 'No sponsors yet — this spot is open',
 }
 
 /** Japanese dictionary, key-identical to the Chinese source of truth. */
@@ -341,5 +339,4 @@ export const ja = {
   'sponsorTitle': '❤️ スポンサー',
   'sponsorCta': 'あなたのブランドをここに掲載しませんか？メールでご連絡ください：',
   'sponsorThanks': 'dsh-pocket の継続的な開発を支援してくださっているスポンサーの皆様に感謝します：',
-  'sponsorEmpty': 'まだスポンサーはいません — 募集中です',
 }

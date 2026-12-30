@@ -2248,8 +2248,7 @@ var zh2 = {
   "feedback": "\u6709\u95EE\u9898\uFF1F\u6B22\u8FCE\u5230 GitHub Issues \u53CD\u9988 \u{1F64F}",
   "sponsorTitle": "\u2764\uFE0F \u8D5E\u52A9\u5546",
   "sponsorCta": "\u60F3\u8BA9\u4F60\u7684\u54C1\u724C\u51FA\u73B0\u5728\u8FD9\u91CC\uFF1F\u6B22\u8FCE\u90AE\u4EF6\u8054\u7CFB\uFF1A",
-  "sponsorThanks": "\u611F\u8C22\u4EE5\u4E0B\u8D5E\u52A9\u5546\u5BF9 dsh-pocket \u6301\u7EED\u5F00\u53D1\u7684\u652F\u6301\uFF1A",
-  "sponsorEmpty": "\u6682\u65E0\u8D5E\u52A9\u5546\uFF0C\u865A\u4F4D\u4EE5\u5F85"
+  "sponsorThanks": "\u611F\u8C22\u4EE5\u4E0B\u8D5E\u52A9\u5546\u5BF9 dsh-pocket \u6301\u7EED\u5F00\u53D1\u7684\u652F\u6301\uFF1A"
 };
 var en2 = {
   "section": "Phone access",
@@ -2360,8 +2359,7 @@ var en2 = {
   "feedback": "\u{1F64F} Questions? Open an issue on GitHub",
   "sponsorTitle": "\u2764\uFE0F Sponsors",
   "sponsorCta": "Want your brand here? Reach out by email:",
-  "sponsorThanks": "Thanks to the following sponsors for supporting the continued development of dsh-pocket:",
-  "sponsorEmpty": "No sponsors yet \u2014 this spot is open"
+  "sponsorThanks": "Thanks to the following sponsors for supporting the continued development of dsh-pocket:"
 };
 var ja2 = {
   "section": "\u30B9\u30DE\u30DB\u30A2\u30AF\u30BB\u30B9",
@@ -2472,8 +2470,7 @@ var ja2 = {
   "feedback": "\u304A\u56F0\u308A\u3067\u3059\u304B\uFF1FGitHub Issues \u3078\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF\u3092\u304A\u9858\u3044\u3057\u307E\u3059 \u{1F64F}",
   "sponsorTitle": "\u2764\uFE0F \u30B9\u30DD\u30F3\u30B5\u30FC",
   "sponsorCta": "\u3042\u306A\u305F\u306E\u30D6\u30E9\u30F3\u30C9\u3092\u3053\u3053\u306B\u63B2\u8F09\u3057\u307E\u305B\u3093\u304B\uFF1F\u30E1\u30FC\u30EB\u3067\u3054\u9023\u7D61\u304F\u3060\u3055\u3044\uFF1A",
-  "sponsorThanks": "dsh-pocket \u306E\u7D99\u7D9A\u7684\u306A\u958B\u767A\u3092\u652F\u63F4\u3057\u3066\u304F\u3060\u3055\u3063\u3066\u3044\u308B\u30B9\u30DD\u30F3\u30B5\u30FC\u306E\u7686\u69D8\u306B\u611F\u8B1D\u3057\u307E\u3059\uFF1A",
-  "sponsorEmpty": "\u307E\u3060\u30B9\u30DD\u30F3\u30B5\u30FC\u306F\u3044\u307E\u305B\u3093 \u2014 \u52DF\u96C6\u4E2D\u3067\u3059"
+  "sponsorThanks": "dsh-pocket \u306E\u7D99\u7D9A\u7684\u306A\u958B\u767A\u3092\u652F\u63F4\u3057\u3066\u304F\u3060\u3055\u3063\u3066\u3044\u308B\u30B9\u30DD\u30F3\u30B5\u30FC\u306E\u7686\u69D8\u306B\u611F\u8B1D\u3057\u307E\u3059\uFF1A"
 };
 
 // client/index.jsx
@@ -3240,20 +3237,11 @@ var SPONSOR_EMAIL = "shaobeichen@outlook.com";
 function SponsorCard({ t }) {
   return (0, import_react2.createElement)(
     "div",
-    {
-      style: {
-        boxSizing: "border-box",
-        marginTop: 16,
-        padding: "10px 12px",
-        background: "var(--dsw-alias-bg-layer-2,#f7f8fa)",
-        borderRadius: 8
-      }
-    },
+    { style: styles.block },
     (0, import_react2.createElement)(
       "div",
-      { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 } },
-      (0, import_react2.createElement)("strong", { style: { fontSize: 13 } }, t("sponsorTitle")),
-      (0, import_react2.createElement)("span", { style: styles.muted }, t("sponsorEmpty"))
+      null,
+      (0, import_react2.createElement)("strong", { style: { fontSize: 13 } }, t("sponsorTitle"))
     ),
     (0, import_react2.createElement)(
       "div",
