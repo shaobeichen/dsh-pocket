@@ -147,3 +147,15 @@ test('图标跨版本动态解析：有手机图标直接用、没有则文字�
     else assert.equal(rendered.type, 'span', '缺失时退回文字字形');
   }
 });
+
+test('侧边栏主面板内容在主栏左右居中，标题与卡片同宽对齐', () => {
+  const apply = loadApply({});
+  const ctx = fakeCtx();
+  apply(ctx);
+  ctx.pending.find((p) => p.name === 'main').fn();
+  const Panel = ctx.registrations.find((r) => r.opts.name === 'main').component;
+  const root = Panel({ rpcCall: async () => ({}), t: (key) => `T:${key}` });
+  const inner = root.children[0];
+  assert.equal(inner.props.style.margin, '0 auto', '内层容器水平居中');
+  assert.equal(inner.props.style.maxWidth, 480, '与 styles.card 同宽，标题与卡片左右边缘对齐');
+});

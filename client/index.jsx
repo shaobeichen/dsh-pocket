@@ -776,7 +776,7 @@ function PocketPanel({ rpcCall, t }) {
       color: 'var(--dsw-alias-label-primary, inherit)',
     },
   },
-  h('div', { style: { maxWidth: 640 } },
+  h('div', { style: { maxWidth: 480, margin: '0 auto' } },
     h('div', { style: { marginBottom: 16 } },
       h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t('section')),
       h('div', { style: styles.muted, marginTop: 4 }, t('subtitle')),

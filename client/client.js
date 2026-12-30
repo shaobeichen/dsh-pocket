@@ -3236,7 +3236,7 @@ function PocketPanel({ rpcCall, t }) {
     },
     (0, import_react2.createElement)(
       "div",
-      { style: { maxWidth: 640 } },
+      { style: { maxWidth: 480, margin: "0 auto" } },
       (0, import_react2.createElement)(
         "div",
         { style: { marginBottom: 16 } },
