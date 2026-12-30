@@ -1,3 +1,16 @@
+# [2.14.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.4...v2.14.0) (2026-12-30)
+
+
+### Bug Fixes
+
+* [#271](https://github.com/shaobeichen/dsh-pocket/issues/271) 快速隧道 429 长冷却自动恢复 + [#273](https://github.com/shaobeichen/dsh-pocket/issues/273) iOS Safari 底部安全区补偿 ([d42299b](https://github.com/shaobeichen/dsh-pocket/commit/d42299b4db9585eb2e663ce668a65b2e548a58cc))
+* **proxy:** 补齐 DSH 0.3 连接层在旧版 WebView 缺失的 polyfill ([#274](https://github.com/shaobeichen/dsh-pocket/issues/274)) ([3fd9fce](https://github.com/shaobeichen/dsh-pocket/commit/3fd9fce14b4b0d4bde39601fc3162b4182386569))
+
+
+### Features
+
+* 地址模式新增「不使用隧道」，支持自建反向代理且不拉 cloudflared ([#268](https://github.com/shaobeichen/dsh-pocket/issues/268), [#270](https://github.com/shaobeichen/dsh-pocket/issues/270)) ([bd8e9ac](https://github.com/shaobeichen/dsh-pocket/commit/bd8e9acfaf9d6e68150afb09c661964da8742304)), closes [#261](https://github.com/shaobeichen/dsh-pocket/issues/261)
+
 ## [2.13.4](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.3...v2.13.4) (2026-12-16)
 
 
