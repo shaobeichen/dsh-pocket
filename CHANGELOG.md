@@ -1,3 +1,10 @@
+## [2.16.2](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.1...v2.16.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **client:** 赞助展示区改为手机访问头部下的紧凑信息带 ([de91cc1](https://github.com/shaobeichen/dsh-pocket/commit/de91cc10570f2bd473e7c0487c18c963787f4745))
+
 ## [2.16.1](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.0...v2.16.1) (2026-12-30)
 
 
