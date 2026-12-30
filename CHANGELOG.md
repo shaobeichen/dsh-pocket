@@ -1,3 +1,10 @@
+## [2.16.4](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.3...v2.16.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* 修复并发启动代理泄漏、CLI 短 PIN 登录被拦、隧道配置部分写入等问题 ([a6a6e2d](https://github.com/shaobeichen/dsh-pocket/commit/a6a6e2d2c3856b2947cf30fb4c9b80bed764b3d8))
+
 ## [2.16.3](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.2...v2.16.3) (2026-12-30)
 
 
