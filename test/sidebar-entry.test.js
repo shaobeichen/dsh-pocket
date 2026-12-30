@@ -148,20 +148,24 @@ test('图标跨版本动态解析：有手机图标直接用、没有则文字�
   }
 });
 
-test('侧边栏主面板两栏整体居中，右侧赞助区纯展示且只留邮箱', () => {
+test('侧边栏主面板单栏居中，卡片下方赞助区纯展示且只留邮箱', () => {
   const apply = loadApply({});
   const ctx = fakeCtx();
   apply(ctx);
   ctx.pending.find((p) => p.name === 'main').fn();
   const Panel = ctx.registrations.find((r) => r.opts.name === 'main').component;
   const root = Panel({ rpcCall: async () => ({}), t: (key) => `T:${key}` });
-  const cols = root.children[0];
-  assert.equal(cols.props.style.margin, '0 auto', '两栏容器在主栏水平居中');
-  assert.equal(cols.props.style.justifyContent, 'center');
-  assert.equal(cols.props.style.maxWidth, 800);
-  assert.equal(cols.props.style.flexWrap, 'wrap', '窄屏自动折行');
-  const [mainCol, sponsor] = cols.children;
-  assert.equal(mainCol.props.style.maxWidth, 480, '主卡片宽度与设置页一致');
+  const col = root.children[0];
+  assert.equal(col.props.style.margin, '0 auto', '单栏内容在主栏水平居中');
+  assert.equal(col.props.style.maxWidth, 480, '与手机访问设置卡片同宽');
+  assert.equal(col.props.style.display, undefined, '不再并排右侧');
+  assert.equal(col.children.length, 3, '标题 → 手机访问设置卡片 → 赞助区纵向排列');
+  const [header, settingsTab, sponsor] = col.children;
+  assert.equal(header.type, 'div');
+  assert.equal(settingsTab.type.name, 'PocketSettingsTab', '赞助区位于手机访问卡片之后');
+  const sponsorCard = sponsor.type(sponsor.props);
+  assert.equal(sponsorCard.props.style.width, '100%', '赞助区与设置卡片同宽');
+  assert.equal(sponsorCard.props.style.marginTop, 16, '与上方卡片留出间距');
 
   const texts = [];
   const visit = (node) => {

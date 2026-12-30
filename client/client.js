@@ -3240,9 +3240,9 @@ function SponsorCard({ t }) {
     "div",
     {
       style: {
-        flex: "0 1 260px",
-        minWidth: 220,
+        width: "100%",
         boxSizing: "border-box",
+        marginTop: 16,
         background: "var(--dsw-alias-bg-layer-1,#fff)",
         border: "1px solid var(--dsw-alias-border-l2,#e5e7eb)",
         borderRadius: 12,
@@ -3274,28 +3274,14 @@ function PocketPanel({ rpcCall, t }) {
     },
     (0, import_react2.createElement)(
       "div",
-      {
-        style: {
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          alignItems: "flex-start",
-          gap: 16,
-          maxWidth: 800,
-          margin: "0 auto"
-        }
-      },
+      { style: { maxWidth: 480, margin: "0 auto" } },
       (0, import_react2.createElement)(
         "div",
-        { style: { flex: "1 1 480px", maxWidth: 480, minWidth: 0 } },
-        (0, import_react2.createElement)(
-          "div",
-          { style: { marginBottom: 16 } },
-          (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
-          (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
-        ),
-        (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t })
+        { style: { marginBottom: 16 } },
+        (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
+        (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
       ),
+      (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t }),
       (0, import_react2.createElement)(SponsorCard, { t })
     )
   );

@@ -764,16 +764,16 @@ function PocketPanelIcon({ size }) {
   return h('span', { style: { fontSize: Math.max(12, (size ?? 16) - 2), lineHeight: 1 } }, '▣');
 }
 
-// 侧边栏主面板右侧的赞助展示区：文案对应 README 的「❤️ 赞助商」段落。
+// 侧边栏主面板中「手机访问」卡片下方的赞助展示区：文案对应 README 的「❤️ 赞助商」段落。
 // 当前尚无赞助商，仅占位纯展示——不放任何链接、按钮或微信号，只留邮箱文本。
 const SPONSOR_EMAIL = 'shaobeichen@outlook.com';
 
 function SponsorCard({ t }) {
   return h('div', {
     style: {
-      flex: '0 1 260px',
-      minWidth: 220,
+      width: '100%',
       boxSizing: 'border-box',
+      marginTop: 16,
       background: 'var(--dsw-alias-bg-layer-1,#fff)',
       border: '1px solid var(--dsw-alias-border-l2,#e5e7eb)',
       borderRadius: 12,
@@ -792,8 +792,7 @@ function SponsorCard({ t }) {
 
 // 侧边栏独立入口对应的主面板：复用设置页的 PocketSettingsTab，两个入口共享同一
 // RPC 与轮询逻辑，不存在两套实现；只有面板被选中时才挂载，不会双份轮询。
-// 左侧为手机访问设置卡片，右侧为纯展示的赞助区，两栏整体在主栏水平居中；
-// 窄屏时自动折行，赞助区落到设置卡片下方。
+// 单栏纵向排列并水平居中：标题 → 手机访问设置卡片 → 纯展示的赞助区（在卡片下方）。
 function PocketPanel({ rpcCall, t }) {
   return h('div', {
     style: {
@@ -804,24 +803,12 @@ function PocketPanel({ rpcCall, t }) {
       color: 'var(--dsw-alias-label-primary, inherit)',
     },
   },
-  h('div', {
-    style: {
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-      gap: 16,
-      maxWidth: 800,
-      margin: '0 auto',
-    },
-  },
-    h('div', { style: { flex: '1 1 480px', maxWidth: 480, minWidth: 0 } },
-      h('div', { style: { marginBottom: 16 } },
-        h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t('section')),
-        h('div', { style: styles.muted, marginTop: 4 }, t('subtitle')),
-      ),
-      h(PocketSettingsTab, { rpcCall, t }),
+  h('div', { style: { maxWidth: 480, margin: '0 auto' } },
+    h('div', { style: { marginBottom: 16 } },
+      h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t('section')),
+      h('div', { style: styles.muted, marginTop: 4 }, t('subtitle')),
     ),
+    h(PocketSettingsTab, { rpcCall, t }),
     h(SponsorCard, { t }),
   ));
 }
