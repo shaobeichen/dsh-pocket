@@ -1,3 +1,10 @@
+## [2.15.1](https://github.com/shaobeichen/dsh-pocket/compare/v2.15.0...v2.15.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **client:** 侧边栏手机访问面板内容水平居中 ([a2b2904](https://github.com/shaobeichen/dsh-pocket/commit/a2b29047ff10181766c86cf5f474940e5e6d33de))
+
 # [2.15.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.14.0...v2.15.0) (2026-12-30)
 
 
