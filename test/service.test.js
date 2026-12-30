@@ -1181,3 +1181,56 @@ test('issue #271：429 自动重试耗尽后置 error，提示用户改用其他
     await service.dispose();
   }
 });
+
+test('startProxy 并发单飞：同时调用只创建一个代理实例，不泄漏监听', async () => {
+  let created = 0;
+  const internals = stubInternals();
+  internals.createProxy = async ({ port }) => {
+    created += 1;
+    await new Promise((r) => setTimeout(r, 25));
+    return { port, close: async () => {} };
+  };
+  const service = createPocketService({ dshPort: 3080, port: 3081, internals, log: { info() {}, warn() {}, error() {} } });
+  try {
+    const [a, b] = await Promise.all([service.startProxy(), service.startProxy()]);
+    assert.equal(created, 1, '并发调用只创建一次代理');
+    assert.equal(a, b, '两个调用拿到同一个代理实例');
+    assert.equal((await service.status()).proxyPort, 3081);
+  } finally {
+    await service.dispose();
+  }
+});
+
+test('二维码临时生成失败不永久缓存 null：下次 status 会重试生成', async () => {
+  let calls = 0;
+  const internals = stubInternals();
+  internals.encodeQr = async (text) => {
+    calls += 1;
+    if (calls === 1) throw new Error('temporary qr failure');
+    return `data:qr;${text}`;
+  };
+  const service = createPocketService({ dshPort: 3080, port: 3081, internals, log: { info() {}, warn() {}, error() {} } });
+  try {
+    await service.startProxy();
+    const first = await service.status();
+    assert.equal(first.lanQr, null, '首次失败返回 null');
+    const second = await service.status();
+    assert.match(String(second.lanQr), /^data:qr;http:\/\/192\.168\.1\.50:3081$/, '重试成功后返回二维码');
+    assert.equal(calls, 2, '失败结果没有被缓存');
+  } finally {
+    await service.dispose();
+  }
+});
+
+test('tsinghuaBottleUrl：版本号按数字段取最新（2026.10.7 > 2026.9.1）', async () => {
+  const { tsinghuaBottleUrl } = await import('../lib/tunnel.mjs');
+  const prevFetch = globalThis.fetch;
+  const html = 'cloudflared-2026.9.1.arm64_sonoma.bottle.tar.gz\ncloudflared-2026.10.7.arm64_sonoma.bottle.tar.gz\n';
+  globalThis.fetch = async () => new Response(html, { status: 200 });
+  try {
+    const url = await tsinghuaBottleUrl({ os: 'darwin', a: 'arm64' });
+    assert.match(url, /cloudflared-2026\.10\.7\.arm64_sonoma\.bottle\.tar\.gz$/, '取数字版本更新的 bottle');
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});

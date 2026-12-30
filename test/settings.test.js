@@ -262,3 +262,44 @@ test('cloudflared 路径（issue #45）：默认空、可设可清', async () =>
   // 空格 trim
   assert.equal(setCloudflaredPath('  /opt/cf/cloudflared  '), '/opt/cf/cloudflared', '自动 trim');
 }));
+
+test('tunnel.setConfig：非法域名/Token 失败时不改动已保存的隧道模式', async () => withHome(async () => {
+  const mod = await import('../lib/index.js');
+  const { tunnelMode, tunnelHostname, tunnelToken } = await import('../lib/settings.mjs');
+  let handler = null;
+  const ctx = {
+    logger: () => ({ error() {}, info() {}, warn() {} }),
+    on: () => () => {},
+    effect: () => {},
+    connection: { rpc: { handle: (_channel, fn) => { handler = fn; return () => {}; } } },
+  };
+  const stubService = {
+    startProxy: async () => ({}),
+    dispose: async () => {},
+    status: async () => ({ dshPort: 3080 }),
+    startTunnel: async () => null,
+    stopTunnel: () => {},
+  };
+  mod.apply(ctx, {}, {
+    dshPort: 3080,
+    service: stubService,
+    runUpdate: { currentVersion: () => '0.0.0', loadedVersion: () => '0.0.0', perform: async () => ({ ok: false }) },
+  });
+  assert.equal(typeof handler, 'function', 'RPC handler 已注册');
+
+  const badHost = await handler('tunnel.setConfig', { mode: 'named', hostname: 'bad_host' });
+  assert.equal(badHost.ok, false, '非法域名返回错误');
+  assert.equal(tunnelMode(), 'quick', '模式不能被改成 named');
+  assert.equal(tunnelHostname(), '', '非法 hostname 不落盘');
+
+  const badToken = await handler('tunnel.setConfig', { mode: 'named', hostname: 'pocket.example.com', token: 'short' });
+  assert.equal(badToken.ok, false, '非法 Token 返回错误');
+  assert.equal(tunnelMode(), 'quick', 'Token 校验失败同样不能改模式');
+  assert.equal(tunnelHostname(), '', '同一请求里先写的 hostname 也不应部分生效');
+
+  const good = await handler('tunnel.setConfig', { mode: 'named', hostname: 'pocket.example.com', token: 'abcdefghijklmnopqrstuvwxyz0123456789' });
+  assert.equal(good.ok, true, '合法配置保存成功');
+  assert.equal(tunnelMode(), 'named');
+  assert.equal(tunnelHostname(), 'pocket.example.com');
+  assert.equal(tunnelToken().length, 36);
+}));

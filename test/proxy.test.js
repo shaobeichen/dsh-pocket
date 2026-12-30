@@ -628,7 +628,7 @@ test('访问令牌认证（issue #13）：公网需登录、cookie 放行、局�
   const r1 = await raw(publicH);
   assert.equal(r1.status, 200);
   assert.ok(r1.body.includes('访问密码'), '返回登录页');
-  assert.match(r1.body, /minlength="8" maxlength="64"/, '登录页允许输入 8–64 位自定义 PIN');
+  assert.match(r1.body, /minlength="6" maxlength="64"/, '登录页允许 CLI 6 位与插件 8–64 位 PIN');
   assert.match(r1.body, /id="current-password"[^>]+autocomplete="off"/, '短期轮换 PIN 不请求密码管理器保存');
   assert.doesNotMatch(r1.body, /autocomplete="username"/, '短期轮换 PIN 不伪装成可保存的完整登录项');
   assert.match(r1.body, /for="current-password"/, '登录页为密码输入框提供关联 label');
@@ -2104,4 +2104,43 @@ test('评审 P2：ipLocks 有过期清理与 2000 条上限，不无限增长', 
   limiter2.record('short-lived');
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(limiter2.status('short-lived').locked, false, '过期锁不再命中');
+});
+
+test('CLI 6 位 PIN 与登录表单一致，且超大登录表单只回一次 413', async () => {
+  const { port, close } = await createPocketProxy({
+    port: 0,
+    auth: { sessionKey: 'sess', isProtected: () => true, getToken: () => '123456' },
+  });
+  const post = (form, { chunked = false } = {}) => new Promise((resolve, reject) => {
+    const req = httpRequest({
+      host: '127.0.0.1', port, path: '/pocket-login', method: 'POST',
+      headers: {
+        host: 'pocket.example.com',
+        'content-type': 'application/x-www-form-urlencoded',
+        ...(chunked ? {} : { 'content-length': Buffer.byteLength(form) }),
+      },
+    }, (res) => {
+      let body = '';
+      res.on('data', (c) => { body += c; });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
+    req.on('error', reject);
+    if (chunked) {
+      for (let i = 0; i < form.length; i += 200) req.write(form.slice(i, i + 200));
+      req.end();
+    } else {
+      req.end(form);
+    }
+  });
+  try {
+    const ok = await post('token=123456');
+    assert.equal(ok.status, 302, '6 位 CLI PIN 通过登录页校验');
+    assert.match(String(ok.headers['set-cookie']), /dsh_pocket_token=/, '种下登录 cookie');
+
+    const big = await post('token=' + 'x'.repeat(2000), { chunked: true });
+    assert.equal(big.status, 413, '超限登录表单回 413');
+    assert.match(big.body, /payload too large/, '原因明确');
+  } finally {
+    await close();
+  }
 });
