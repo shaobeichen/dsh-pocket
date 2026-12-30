@@ -1,3 +1,10 @@
+## [2.16.3](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.2...v2.16.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **client:** 去掉赞助区空态文案并改用上分隔线 ([2d0655f](https://github.com/shaobeichen/dsh-pocket/commit/2d0655fdb35f99b0e1a228da4d4ddd3acacf03a7))
+
 ## [2.16.2](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.1...v2.16.2) (2026-12-30)
 
 
