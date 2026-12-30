@@ -1,3 +1,10 @@
+## [2.16.1](https://github.com/shaobeichen/dsh-pocket/compare/v2.16.0...v2.16.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **client:** 赞助展示区改放在手机访问卡片下方而非右侧 ([930371e](https://github.com/shaobeichen/dsh-pocket/commit/930371e31bbaa276cd31c9495d4fac6b67a29366))
+
 # [2.16.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.15.1...v2.16.0) (2026-12-30)
 
 
