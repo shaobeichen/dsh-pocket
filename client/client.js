@@ -2245,7 +2245,11 @@ var zh2 = {
   "slowHint": " \u2014 \u6709\u70B9\u4E45\uFF1F\u68C0\u67E5\u662F\u5426\u5F00\u7740\u4EE3\u7406/VPN\uFF08Clash TUN \u7B49\uFF09",
   "error": "\u274C \u5F00\u542F\u5931\u8D25\uFF1A{detail}\uFF08\u53EF\u91CD\u8BD5\uFF1B\u82E5\u662F\u4EE3\u7406/VPN \u95EE\u9898\u89C1 README \u6392\u969C\uFF09",
   "unknownError": "\u672A\u77E5\u9519\u8BEF",
-  "feedback": "\u6709\u95EE\u9898\uFF1F\u6B22\u8FCE\u5230 GitHub Issues \u53CD\u9988 \u{1F64F}"
+  "feedback": "\u6709\u95EE\u9898\uFF1F\u6B22\u8FCE\u5230 GitHub Issues \u53CD\u9988 \u{1F64F}",
+  "sponsorTitle": "\u2764\uFE0F \u8D5E\u52A9\u5546",
+  "sponsorCta": "\u60F3\u8BA9\u4F60\u7684\u54C1\u724C\u51FA\u73B0\u5728\u8FD9\u91CC\uFF1F\u6B22\u8FCE\u90AE\u4EF6\u8054\u7CFB\uFF1A",
+  "sponsorThanks": "\u611F\u8C22\u4EE5\u4E0B\u8D5E\u52A9\u5546\u5BF9 dsh-pocket \u6301\u7EED\u5F00\u53D1\u7684\u652F\u6301\uFF1A",
+  "sponsorEmpty": "\u6682\u65E0\u8D5E\u52A9\u5546\uFF0C\u865A\u4F4D\u4EE5\u5F85"
 };
 var en2 = {
   "section": "Phone access",
@@ -2353,7 +2357,11 @@ var en2 = {
   "slowHint": " \u2014 taking long? Check for a proxy/VPN (e.g., Clash TUN)",
   "error": "\u274C Failed to enable: {detail} (you can retry; for proxy/VPN issues see the README)",
   "unknownError": "unknown error",
-  "feedback": "\u{1F64F} Questions? Open an issue on GitHub"
+  "feedback": "\u{1F64F} Questions? Open an issue on GitHub",
+  "sponsorTitle": "\u2764\uFE0F Sponsors",
+  "sponsorCta": "Want your brand here? Reach out by email:",
+  "sponsorThanks": "Thanks to the following sponsors for supporting the continued development of dsh-pocket:",
+  "sponsorEmpty": "No sponsors yet \u2014 this spot is open"
 };
 var ja2 = {
   "section": "\u30B9\u30DE\u30DB\u30A2\u30AF\u30BB\u30B9",
@@ -2461,7 +2469,11 @@ var ja2 = {
   "slowHint": " \u2014 \u5C11\u3057\u6642\u9593\u304C\u304B\u304B\u3063\u3066\u3044\u307E\u3059\u304B\uFF1F\u30D7\u30ED\u30AD\u30B7\uFF0FVPN\uFF08Clash TUN \u306A\u3069\uFF09\u304C\u6709\u52B9\u306B\u306A\u3063\u3066\u3044\u306A\u3044\u304B\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044",
   "error": "\u274C \u6709\u52B9\u5316\u306B\u5931\u6557\u3057\u307E\u3057\u305F\uFF1A{detail}\uFF08\u518D\u8A66\u884C\u3067\u304D\u307E\u3059\u3002\u30D7\u30ED\u30AD\u30B7\uFF0FVPN \u304C\u539F\u56E0\u306E\u5834\u5408\u306F README \u306E\u30C8\u30E9\u30D6\u30EB\u30B7\u30E5\u30FC\u30C6\u30A3\u30F3\u30B0\u3092\u53C2\u7167\uFF09",
   "unknownError": "\u4E0D\u660E\u306A\u30A8\u30E9\u30FC",
-  "feedback": "\u304A\u56F0\u308A\u3067\u3059\u304B\uFF1FGitHub Issues \u3078\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF\u3092\u304A\u9858\u3044\u3057\u307E\u3059 \u{1F64F}"
+  "feedback": "\u304A\u56F0\u308A\u3067\u3059\u304B\uFF1FGitHub Issues \u3078\u30D5\u30A3\u30FC\u30C9\u30D0\u30C3\u30AF\u3092\u304A\u9858\u3044\u3057\u307E\u3059 \u{1F64F}",
+  "sponsorTitle": "\u2764\uFE0F \u30B9\u30DD\u30F3\u30B5\u30FC",
+  "sponsorCta": "\u3042\u306A\u305F\u306E\u30D6\u30E9\u30F3\u30C9\u3092\u3053\u3053\u306B\u63B2\u8F09\u3057\u307E\u305B\u3093\u304B\uFF1F\u30E1\u30FC\u30EB\u3067\u3054\u9023\u7D61\u304F\u3060\u3055\u3044\uFF1A",
+  "sponsorThanks": "dsh-pocket \u306E\u7D99\u7D9A\u7684\u306A\u958B\u767A\u3092\u652F\u63F4\u3057\u3066\u304F\u3060\u3055\u3063\u3066\u3044\u308B\u30B9\u30DD\u30F3\u30B5\u30FC\u306E\u7686\u69D8\u306B\u611F\u8B1D\u3057\u307E\u3059\uFF1A",
+  "sponsorEmpty": "\u307E\u3060\u30B9\u30DD\u30F3\u30B5\u30FC\u306F\u3044\u307E\u305B\u3093 \u2014 \u52DF\u96C6\u4E2D\u3067\u3059"
 };
 
 // client/index.jsx
@@ -3222,6 +3234,32 @@ function PocketPanelIcon({ size }) {
   if (Icon) return (0, import_react2.createElement)(Icon, { size });
   return (0, import_react2.createElement)("span", { style: { fontSize: Math.max(12, (size ?? 16) - 2), lineHeight: 1 } }, "\u25A3");
 }
+var SPONSOR_EMAIL = "shaobeichen@outlook.com";
+function SponsorCard({ t }) {
+  return (0, import_react2.createElement)(
+    "div",
+    {
+      style: {
+        flex: "0 1 260px",
+        minWidth: 220,
+        boxSizing: "border-box",
+        background: "var(--dsw-alias-bg-layer-1,#fff)",
+        border: "1px solid var(--dsw-alias-border-l2,#e5e7eb)",
+        borderRadius: 12,
+        padding: "16px 20px"
+      }
+    },
+    (0, import_react2.createElement)("div", { style: { fontSize: 14, fontWeight: 600 } }, t("sponsorTitle")),
+    (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 10 } }, t("sponsorCta")),
+    (0, import_react2.createElement)("div", { style: { ...styles.code, margin: "6px 0 0", userSelect: "text" } }, SPONSOR_EMAIL),
+    (0, import_react2.createElement)(
+      "div",
+      { style: styles.block },
+      (0, import_react2.createElement)("div", { style: styles.muted }, t("sponsorThanks")),
+      (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 10, textAlign: "center", padding: "14px 0" } }, t("sponsorEmpty"))
+    )
+  );
+}
 function PocketPanel({ rpcCall, t }) {
   return (0, import_react2.createElement)(
     "div",
@@ -3236,14 +3274,29 @@ function PocketPanel({ rpcCall, t }) {
     },
     (0, import_react2.createElement)(
       "div",
-      { style: { maxWidth: 480, margin: "0 auto" } },
+      {
+        style: {
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          alignItems: "flex-start",
+          gap: 16,
+          maxWidth: 800,
+          margin: "0 auto"
+        }
+      },
       (0, import_react2.createElement)(
         "div",
-        { style: { marginBottom: 16 } },
-        (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
-        (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
+        { style: { flex: "1 1 480px", maxWidth: 480, minWidth: 0 } },
+        (0, import_react2.createElement)(
+          "div",
+          { style: { marginBottom: 16 } },
+          (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
+          (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
+        ),
+        (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t })
       ),
-      (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t })
+      (0, import_react2.createElement)(SponsorCard, { t })
     )
   );
 }

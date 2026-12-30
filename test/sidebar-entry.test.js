@@ -148,14 +148,39 @@ test('图标跨版本动态解析：有手机图标直接用、没有则文字�
   }
 });
 
-test('侧边栏主面板内容在主栏左右居中，标题与卡片同宽对齐', () => {
+test('侧边栏主面板两栏整体居中，右侧赞助区纯展示且只留邮箱', () => {
   const apply = loadApply({});
   const ctx = fakeCtx();
   apply(ctx);
   ctx.pending.find((p) => p.name === 'main').fn();
   const Panel = ctx.registrations.find((r) => r.opts.name === 'main').component;
   const root = Panel({ rpcCall: async () => ({}), t: (key) => `T:${key}` });
-  const inner = root.children[0];
-  assert.equal(inner.props.style.margin, '0 auto', '内层容器水平居中');
-  assert.equal(inner.props.style.maxWidth, 480, '与 styles.card 同宽，标题与卡片左右边缘对齐');
+  const cols = root.children[0];
+  assert.equal(cols.props.style.margin, '0 auto', '两栏容器在主栏水平居中');
+  assert.equal(cols.props.style.justifyContent, 'center');
+  assert.equal(cols.props.style.maxWidth, 800);
+  assert.equal(cols.props.style.flexWrap, 'wrap', '窄屏自动折行');
+  const [mainCol, sponsor] = cols.children;
+  assert.equal(mainCol.props.style.maxWidth, 480, '主卡片宽度与设置页一致');
+
+  const texts = [];
+  const visit = (node) => {
+    if (node == null) return;
+    if (typeof node === 'string') { texts.push(node); return; }
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    assert.notEqual(node.type, 'a', '赞助区不放任何链接');
+    if (typeof node.type === 'function') { visit(node.type(node.props)); return; }
+    for (const [key, value] of Object.entries(node.props ?? {})) {
+      assert.ok(!/^on[A-Z]/.test(key), `赞助区不放交互事件：${key}`);
+      assert.notEqual(key, 'href', '赞助区不放 href');
+      if (key === 'style') assert.ok(!value?.cursor || value.cursor === 'text', '赞助邮箱不做点击态');
+    }
+    (node.children ?? []).forEach(visit);
+  };
+  visit(sponsor);
+  const joined = texts.join(' ');
+  assert.match(joined, /shaobeichen@outlook\.com/, '只留赞助联系邮箱');
+  assert.doesNotMatch(joined, /微信|WeChat|shaobeichen01/i, '不放微信号');
+  assert.ok(texts.includes('T:sponsorTitle') && texts.includes('T:sponsorCta')
+    && texts.includes('T:sponsorThanks') && texts.includes('T:sponsorEmpty'), '文案走 pocket 词典');
 });

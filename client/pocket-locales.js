@@ -110,6 +110,10 @@ export const zh = {
   'error': '❌ 开启失败：{detail}（可重试；若是代理/VPN 问题见 README 排障）',
   'unknownError': '未知错误',
   'feedback': '有问题？欢迎到 GitHub Issues 反馈 🙏',
+  'sponsorTitle': '❤️ 赞助商',
+  'sponsorCta': '想让你的品牌出现在这里？欢迎邮件联系：',
+  'sponsorThanks': '感谢以下赞助商对 dsh-pocket 持续开发的支持：',
+  'sponsorEmpty': '暂无赞助商，虚位以待',
 }
 
 /** English dictionary, key-identical to the Chinese source of truth. */
@@ -220,6 +224,10 @@ export const en = {
   'error': '❌ Failed to enable: {detail} (you can retry; for proxy/VPN issues see the README)',
   'unknownError': 'unknown error',
   'feedback': '🙏 Questions? Open an issue on GitHub',
+  'sponsorTitle': '❤️ Sponsors',
+  'sponsorCta': 'Want your brand here? Reach out by email:',
+  'sponsorThanks': 'Thanks to the following sponsors for supporting the continued development of dsh-pocket:',
+  'sponsorEmpty': 'No sponsors yet — this spot is open',
 }
 
 /** Japanese dictionary, key-identical to the Chinese source of truth. */
@@ -330,4 +338,8 @@ export const ja = {
   'error': '❌ 有効化に失敗しました：{detail}（再試行できます。プロキシ／VPN が原因の場合は README のトラブルシューティングを参照）',
   'unknownError': '不明なエラー',
   'feedback': 'お困りですか？GitHub Issues へフィードバックをお願いします 🙏',
+  'sponsorTitle': '❤️ スポンサー',
+  'sponsorCta': 'あなたのブランドをここに掲載しませんか？メールでご連絡ください：',
+  'sponsorThanks': 'dsh-pocket の継続的な開発を支援してくださっているスポンサーの皆様に感謝します：',
+  'sponsorEmpty': 'まだスポンサーはいません — 募集中です',
 }
