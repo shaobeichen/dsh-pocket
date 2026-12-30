@@ -381,6 +381,13 @@ function PocketSettingsTab({ rpcCall, t }) {
   const tunnelRestarting = tunnelPhase === 'restarting';
   const tunnelStateDetail = tunnelState?.detail ?? '';
   const tunnelStateStarted = tunnelState?.startedAt ?? null;
+  // issue #271：429 冷却中，禁用「开启公网访问」按钮并实时显示倒计时
+  const tunnelRateLimited = tunnelPhase === 'rate-limited';
+  const cooldownLeft = tunnelRateLimited && tunnelState?.retryAt
+    ? Math.max(0, Math.ceil((tunnelState.retryAt - now) / 1000)) : 0;
+  const cooldownText = cooldownLeft >= 60
+    ? `${Math.floor(cooldownLeft / 60)}:${String(cooldownLeft % 60).padStart(2, '0')}`
+    : `${cooldownLeft}s`;
   // 公网模式视图（issue #66）：{ mode, hostname, tokenSet }
   const tunnelModeView = status?.tunnelConfig ?? { mode: 'quick', hostname: '', tokenSet: false };
   const namedMode = tunnelModeView.mode === 'named';
@@ -548,7 +555,9 @@ function PocketSettingsTab({ rpcCall, t }) {
         // 「开启公网访问」按钮状态跟随 publicOn（issue #268）：off 模式由公网访问
         // 开关驱动、其余模式由隧道地址驱动；开→「关闭公网」、关→「开启公网访问」，
         // 与原版交互一致。off 模式点击开启时服务端不建隧道，只放行自定义域名。
-        publicOn
+        tunnelRateLimited
+          ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, opacity: 0.6 }, disabled: true }, fmt(t, 'rateLimitedBtn', { s: cooldownText }))
+          : publicOn
           ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel }, t('stopTunnel'))
           // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
           // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
@@ -559,6 +568,9 @@ function PocketSettingsTab({ rpcCall, t }) {
       ),
       offMode
         ? h('div', { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? 'offOnHint' : 'offOffHint'))
+        : tunnelRateLimited
+        ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-warn-primary,#b45309)' } },
+          fmt(t, 'rateLimited', { s: cooldownText }))
         : tunnelRestarting
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-warn-primary,#b45309)' } },
           errText(tunnelStateDetail) || t('reconnecting'))

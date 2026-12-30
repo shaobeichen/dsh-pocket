@@ -5,6 +5,7 @@ import { MobileNavOverlay } from './MobileNavOverlay.tsx'
 import { MobileDrawerFooter } from './MobileDrawerFooter.tsx'
 import { startAddWorkspaceHider } from './add-workspace.ts'
 import { installComposerEnterGuard } from './composer-enter.ts'
+import { installBottomInsetCompensation } from './bottom-inset.ts'
 import { MOBILE_CSS } from './mobile.css.ts'
 import { POCKET_RPC_CHANNEL, POCKET_ENDPOINTS, MOBILE_RIGHTBAR_ATTRIBUTE, MOBILE_RIGHTBAR_EVENT } from '../api.js'
 import { NS, en, ja, zh } from './locales.ts'
@@ -98,6 +99,12 @@ export function mobileApply(ctx): void {
       tag.remove()
     }
   }, 'dsh-mobile-nav: styles')
+
+  // issue #273：iOS Safari 悬浮底栏/手势条遮挡底部输入框与统计条
+  ctx.effect(
+    () => installBottomInsetCompensation(),
+    'dsh-mobile-nav: bottom safe-area and iOS floating bar allowance',
+  )
 
   // Phone chrome: KEEP the system status bar (no fullscreen) and make it
   // blend into the page. On narrow screens:

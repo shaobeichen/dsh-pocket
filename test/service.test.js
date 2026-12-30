@@ -1090,3 +1090,94 @@ test('disposed：startTunnel 在途（startProxy 未返回）时 dispose → 不
   assert.deepEqual(internals.started, [], 'stub startTunnel 未被调用，无游离 cloudflared');
   assert.ok(events.includes('closed'), '在途创建的代理被栅栏关闭（或 dispose 收尾关闭），不留游离监听');
 });
+
+test('issue #271：快速隧道 429 进入冷却并自动重试，冷却中手动点击不续期限流', async () => {
+  const internals = stubInternals();
+  let calls = 0;
+  internals.startTunnel = async () => {
+    calls += 1;
+    if (calls <= 2) {
+      throw new Error('cloudflared 退出（code=1）：quick tunnel provisioning failed with status 429: [10000] Tunnelstore request failed');
+    }
+    return 'https://recovered.trycloudflare.com';
+  };
+  const service = createPocketService({
+    dshPort: 3080, port: 3081, internals,
+    rateLimitCooldownMs: 60, rateLimitMaxRetries: 3,
+    log: { info() {}, warn() {}, error() {} },
+  });
+  await service.startProxy();
+  try {
+    assert.equal(await service.startTunnel(), null, '首次 429 转入受控冷却，不抛错给 RPC');
+    assert.equal(calls, 1);
+    const s1 = await service.status();
+    assert.equal(s1.tunnelState.phase, 'rate-limited', '状态进入 rate-limited');
+    assert.ok(s1.tunnelState.retryAt > Date.now(), '透出自动重试时间戳供前端倒计时');
+
+    // 冷却期间手动点击：不发起新 provisioning（避免续期限流）
+    assert.equal(await service.startTunnel(), null, '冷却中手点直接返回');
+    assert.equal(calls, 1, '未续上新的 provisioning');
+
+    // 等自动重试：第 2 次仍 429、第 3 次成功
+    for (let i = 0; i < 100 && calls < 3; i++) await new Promise((r) => setTimeout(r, 20));
+    assert.ok(calls >= 3, '冷却结束后自动重试，无需手动点击');
+    const s2 = await service.status();
+    assert.equal(s2.tunnelState.phase, 'ready', '自动重试成功后恢复 ready');
+    assert.equal(s2.tunnelState.retryAt, null, '成功后清除 retryAt');
+    assert.equal(s2.tunnelUrl, 'https://recovered.trycloudflare.com');
+  } finally {
+    await service.dispose();
+  }
+});
+
+test('issue #271：stopTunnel 立即作废 429 冷却排程，不自动复活', async () => {
+  const internals = stubInternals();
+  let calls = 0;
+  internals.startTunnel = async () => {
+    calls += 1;
+    throw new Error('quick tunnel provisioning failed with status 429');
+  };
+  const service = createPocketService({
+    dshPort: 3080, port: 3081, internals,
+    rateLimitCooldownMs: 40, rateLimitMaxRetries: 3,
+    log: { info() {}, warn() {}, error() {} },
+  });
+  await service.startProxy();
+  try {
+    assert.equal(await service.startTunnel(), null, '首次 429 进入冷却');
+    assert.equal(calls, 1);
+    service.stopTunnel();
+    await new Promise((r) => setTimeout(r, 120));
+    assert.equal(calls, 1, '停止后排程作废，不自动复活');
+    const s = await service.status();
+    assert.equal(s.tunnelState.phase, 'idle');
+    assert.equal(s.tunnelState.retryAt, null);
+  } finally {
+    await service.dispose();
+  }
+});
+
+test('issue #271：429 自动重试耗尽后置 error，提示用户改用其他地址模式', async () => {
+  const internals = stubInternals();
+  let calls = 0;
+  internals.startTunnel = async () => {
+    calls += 1;
+    throw new Error('quick tunnel provisioning failed with status 429');
+  };
+  const service = createPocketService({
+    dshPort: 3080, port: 3081, internals,
+    rateLimitCooldownMs: 30, rateLimitMaxRetries: 1,
+    log: { info() {}, warn() {}, error() {} },
+  });
+  await service.startProxy();
+  try {
+    assert.equal(await service.startTunnel(), null, '首次 429 进入冷却');
+    for (let i = 0; i < 100 && calls < 2; i++) await new Promise((r) => setTimeout(r, 20));
+    assert.equal(calls, 2, '冷却结束后自动重试一次');
+    const s = await service.status();
+    assert.equal(s.tunnelState.phase, 'error', '重试耗尽后停手，置 error');
+    assert.match(s.tunnelState.detail, /429/);
+  } finally {
+    await service.dispose();
+  }
+});

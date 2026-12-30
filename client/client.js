@@ -605,6 +605,46 @@ function installComposerEnterGuard(options = {}) {
   };
 }
 
+// client/mobile/bottom-inset.ts
+var VISUAL_HEIGHT_VAR = "--dshp-vvh";
+var BOTTOM_INSET_VAR = "--dshp-bar";
+var IOS_BAR_ALLOWANCE = "72px";
+function isIosWebKit(nav = navigator) {
+  return /iP(hone|ad|od)/.test(nav.userAgent ?? "") || nav.platform === "MacIntel" && (nav.maxTouchPoints ?? 0) > 1;
+}
+function isStandalone(win = window) {
+  const nav = win.navigator;
+  return nav.standalone === true || win.matchMedia?.("(display-mode: standalone)")?.matches === true;
+}
+function isFullBleed(win = window) {
+  return win.innerHeight >= (win.screen?.height || 0) - 4;
+}
+function installBottomInsetCompensation(win = window) {
+  const root = win.document?.documentElement;
+  if (!root?.style) return () => {
+  };
+  const update = () => {
+    const vv = win.visualViewport;
+    const height = Math.round(vv?.height || win.innerHeight || 0);
+    if (height > 0) root.style.setProperty(VISUAL_HEIGHT_VAR, `${height}px`);
+    const extra = isIosWebKit(win.navigator) && !isStandalone(win) && isFullBleed(win) ? IOS_BAR_ALLOWANCE : "env(safe-area-inset-bottom, 0px)";
+    root.style.setProperty(BOTTOM_INSET_VAR, extra);
+  };
+  update();
+  win.visualViewport?.addEventListener("resize", update);
+  win.visualViewport?.addEventListener("scroll", update);
+  win.addEventListener("resize", update);
+  win.addEventListener("orientationchange", update);
+  return () => {
+    win.visualViewport?.removeEventListener("resize", update);
+    win.visualViewport?.removeEventListener("scroll", update);
+    win.removeEventListener("resize", update);
+    win.removeEventListener("orientationchange", update);
+    root.style.removeProperty(VISUAL_HEIGHT_VAR);
+    root.style.removeProperty(BOTTOM_INSET_VAR);
+  };
+}
+
 // client/mobile/mobile.css.ts
 var MOBILE_CSS = `
 /* ---------- base control styles (rendered at any width, hidden where unused) ---------- */
@@ -771,10 +811,19 @@ var MOBILE_CSS = `
      clears the status bar / notch for every in-flow surface (session header,
      messages, composer); the absolutely-positioned drawer is unaffected (its
      containing block is the frame's padding box, i.e. still the frame top). */
+  /* issue #273\uFF1A\u5E95\u90E8\u8F93\u5165\u6846/\u7EDF\u8BA1\u6761\u88AB iOS Safari \u60AC\u6D6E\u5E95\u680F\u4E0E\u624B\u52BF\u6761\u538B\u4F4F\u3002
+     iOS 26 Safari \u7684\u5E95\u90E8\u680F\u5728\u300C\u6D6E\u5C42\u6001\u300D\u91CC\u65E2\u4E0D\u4F53\u73B0\u5728 100dvh / innerHeight\uFF0C
+     \u4E5F\u4E0D\u4F53\u73B0\u5728 env(safe-area-inset-bottom)\uFF08\u6052\u4E3A 0\uFF09\uFF0C\u7EAF CSS \u6D4B\u4E0D\u51FA\u6765\u3002
+     \u7531 mobile-apply.tsx \u53D1\u5E03 --dshp-vvh\uFF08visualViewport.height\uFF09\u4E0E
+     --dshp-bar\uFF08\u4EC5\u5728 iOS \u6D4F\u89C8\u5668\u6807\u7B7E\u9875\u6EE1\u5C4F\u6D6E\u5C42\u6001\u4E3A 72px\uFF09\uFF0C\u628A frame \u6536\u8FDB
+     \u5B9E\u9645\u53EF\u89C1\u533A\u57DF\u3002\u672A\u53D1\u5E03\u53D8\u91CF\u65F6\u9000\u5316\u4E3A 100dvh - 0px\uFF0C\u96F6\u884C\u4E3A\u53D8\u5316\uFF1B
+     standalone\uFF08\u4E3B\u5C4F WebApp\uFF09\u4E0E Android \u7684 --dshp-bar \u6052\u4E3A 0px\u3002 */
   [data-mobile-nav="frame"] {
     position: relative !important;
     grid-template-columns: minmax(0, 1fr) 0 0 !important;
     padding-top: env(safe-area-inset-top, 0px) !important;
+    height: calc(var(--dshp-vvh, 100dvh) - var(--dshp-bar, 0px)) !important;
+    max-height: calc(var(--dshp-vvh, 100dvh) - var(--dshp-bar, 0px)) !important;
   }
 
   /* \u4E3B\u5185\u5BB9\u5217\u5728\u5B98\u65B9\u6837\u5F0F\u91CC\u6709\u663E\u5F0F grid-column: 2\u2014\u2014
@@ -1859,6 +1908,10 @@ function mobileApply(ctx) {
       tag.remove();
     };
   }, "dsh-mobile-nav: styles");
+  ctx.effect(
+    () => installBottomInsetCompensation(),
+    "dsh-mobile-nav: bottom safe-area and iOS floating bar allowance"
+  );
   ctx.effect(() => {
     const viewport = document.querySelector('meta[name="viewport"]');
     const originalViewport = viewport?.content ?? "";
@@ -2163,6 +2216,8 @@ var zh2 = {
   "opening": "\u5F00\u542F\u4E2D\u2026",
   "reconnecting": "\u91CD\u8FDE\u4E2D\u2026",
   "stopReconnect": "\u505C\u6B62\u91CD\u8FDE",
+  "rateLimited": "\u88AB Cloudflare \u9650\u6D41\uFF08429\uFF09\uFF0C{s} \u540E\u81EA\u52A8\u91CD\u8BD5\uFF0C\u65E0\u9700\u624B\u52A8\u70B9\u51FB\uFF1B\u53CD\u590D\u9650\u6D41\u53EF\u6539\u7528\u300C\u56FA\u5B9A\u57DF\u540D\u300D\u6216\u300C\u4E0D\u4F7F\u7528\u96A7\u9053\u300D",
+  "rateLimitedBtn": "\u51B7\u5374 {s}",
   "tunnelMode": "\u516C\u7F51\u6A21\u5F0F\uFF1A",
   "modeQuick": "\u968F\u673A\u57DF\u540D\uFF08\u9ED8\u8BA4\uFF09",
   "modeNamed": "\u56FA\u5B9A\u57DF\u540D",
@@ -2269,6 +2324,8 @@ var en2 = {
   "opening": "Enabling\u2026",
   "reconnecting": "Reconnecting\u2026",
   "stopReconnect": "Stop reconnecting",
+  "rateLimited": 'Rate limited by Cloudflare (429); auto retry in {s}, no click needed. If this repeats, switch to a fixed domain or "No tunnel" mode',
+  "rateLimitedBtn": "Cooldown {s}",
   "tunnelMode": "Mode:",
   "modeQuick": "Random URL (default)",
   "modeNamed": "Fixed domain",
@@ -2375,6 +2432,8 @@ var ja2 = {
   "opening": "\u6709\u52B9\u5316\u4E2D\u2026",
   "reconnecting": "\u518D\u63A5\u7D9A\u4E2D\u2026",
   "stopReconnect": "\u518D\u63A5\u7D9A\u3092\u505C\u6B62",
+  "rateLimited": "Cloudflare \u306B\u30EC\u30FC\u30C8\u5236\u9650\uFF08429\uFF09\u3055\u308C\u307E\u3057\u305F\u3002{s} \u5F8C\u306B\u81EA\u52D5\u518D\u8A66\u884C\u3057\u307E\u3059\uFF08\u30AF\u30EA\u30C3\u30AF\u4E0D\u8981\uFF09\u3002\u7E70\u308A\u8FD4\u3059\u5834\u5408\u306F\u300C\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\u300D\u307E\u305F\u306F\u300C\u30C8\u30F3\u30CD\u30EB\u4E0D\u4F7F\u7528\u300D\u3078\u5207\u308A\u66FF\u3048\u3066\u304F\u3060\u3055\u3044",
+  "rateLimitedBtn": "\u30AF\u30FC\u30EB\u30C0\u30A6\u30F3 {s}",
   "tunnelMode": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30E2\u30FC\u30C9\uFF1A",
   "modeQuick": "\u30E9\u30F3\u30C0\u30E0\u30C9\u30E1\u30A4\u30F3\uFF08\u30C7\u30D5\u30A9\u30EB\u30C8\uFF09",
   "modeNamed": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3",
@@ -2732,6 +2791,9 @@ function PocketSettingsTab({ rpcCall, t }) {
   const tunnelRestarting = tunnelPhase === "restarting";
   const tunnelStateDetail = tunnelState?.detail ?? "";
   const tunnelStateStarted = tunnelState?.startedAt ?? null;
+  const tunnelRateLimited = tunnelPhase === "rate-limited";
+  const cooldownLeft = tunnelRateLimited && tunnelState?.retryAt ? Math.max(0, Math.ceil((tunnelState.retryAt - now) / 1e3)) : 0;
+  const cooldownText = cooldownLeft >= 60 ? `${Math.floor(cooldownLeft / 60)}:${String(cooldownLeft % 60).padStart(2, "0")}` : `${cooldownLeft}s`;
   const tunnelModeView = status?.tunnelConfig ?? { mode: "quick", hostname: "", tokenSet: false };
   const namedMode = tunnelModeView.mode === "named";
   const offMode = tunnelModeView.mode === "off";
@@ -2915,13 +2977,17 @@ function PocketSettingsTab({ rpcCall, t }) {
         // 「开启公网访问」按钮状态跟随 publicOn（issue #268）：off 模式由公网访问
         // 开关驱动、其余模式由隧道地址驱动；开→「关闭公网」、关→「开启公网访问」，
         // 与原版交互一致。off 模式点击开启时服务端不建隧道，只放行自定义域名。
-        publicOn ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
+        tunnelRateLimited ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, opacity: 0.6 }, disabled: true }, fmt(t, "rateLimitedBtn", { s: cooldownText })) : publicOn ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
           "button",
           { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
           busy || tunnelStarting ? t("opening") : t("enable")
         )
       ),
-      offMode ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? "offOnHint" : "offOffHint")) : tunnelRestarting ? (0, import_react2.createElement)(
+      offMode ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? "offOnHint" : "offOffHint")) : tunnelRateLimited ? (0, import_react2.createElement)(
+        "div",
+        { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-warn-primary,#b45309)" } },
+        fmt(t, "rateLimited", { s: cooldownText })
+      ) : tunnelRestarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-warn-primary,#b45309)" } },
         errText(tunnelStateDetail) || t("reconnecting")

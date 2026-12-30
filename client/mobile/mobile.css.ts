@@ -178,10 +178,19 @@ export const MOBILE_CSS = `
      clears the status bar / notch for every in-flow surface (session header,
      messages, composer); the absolutely-positioned drawer is unaffected (its
      containing block is the frame's padding box, i.e. still the frame top). */
+  /* issue #273：底部输入框/统计条被 iOS Safari 悬浮底栏与手势条压住。
+     iOS 26 Safari 的底部栏在「浮层态」里既不体现在 100dvh / innerHeight，
+     也不体现在 env(safe-area-inset-bottom)（恒为 0），纯 CSS 测不出来。
+     由 mobile-apply.tsx 发布 --dshp-vvh（visualViewport.height）与
+     --dshp-bar（仅在 iOS 浏览器标签页满屏浮层态为 72px），把 frame 收进
+     实际可见区域。未发布变量时退化为 100dvh - 0px，零行为变化；
+     standalone（主屏 WebApp）与 Android 的 --dshp-bar 恒为 0px。 */
   [data-mobile-nav="frame"] {
     position: relative !important;
     grid-template-columns: minmax(0, 1fr) 0 0 !important;
     padding-top: env(safe-area-inset-top, 0px) !important;
+    height: calc(var(--dshp-vvh, 100dvh) - var(--dshp-bar, 0px)) !important;
+    max-height: calc(var(--dshp-vvh, 100dvh) - var(--dshp-bar, 0px)) !important;
   }
 
   /* 主内容列在官方样式里有显式 grid-column: 2——
