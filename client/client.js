@@ -2166,6 +2166,9 @@ var zh2 = {
   "tunnelMode": "\u516C\u7F51\u6A21\u5F0F\uFF1A",
   "modeQuick": "\u968F\u673A\u57DF\u540D\uFF08\u9ED8\u8BA4\uFF09",
   "modeNamed": "\u56FA\u5B9A\u57DF\u540D",
+  "modeOff": "\u4E0D\u4F7F\u7528\u96A7\u9053",
+  "offOffHint": "\u516C\u7F51\u8BBF\u95EE\u5DF2\u5173\u95ED\uFF1A\u81EA\u5B9A\u4E49\u57DF\u540D\uFF08\u542B\u4F60\u7684\u53CD\u5411\u4EE3\u7406\u57DF\u540D\uFF09\u4F1A\u88AB\u672C\u673A\u62D2\u7EDD\u3002\u70B9\u4E0A\u65B9\u300C\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u300D\u540E\u6062\u590D\u7528\u4F60\u81EA\u5DF1\u7684\u57DF\u540D\u8BBF\u95EE\uFF08\u4ECD\u9700\u516C\u7F51\u5BC6\u7801\uFF09\u3002",
+  "offOnHint": "\u516C\u7F51\u8BBF\u95EE\u5DF2\u5F00\u542F\uFF1A\u8D70\u4F60\u7684\u53CD\u5411\u4EE3\u7406\u57DF\u540D\uFF08\u5BC6\u7801\u89C1\u4E0B\u65B9\u300C\u8BBF\u95EE\u5BC6\u7801\u300D\uFF09\uFF1B\u70B9\u4E0A\u65B9\u300C\u5173\u95ED\u516C\u7F51\u300D\u53EF\u968F\u65F6\u5207\u65AD\u5916\u90E8\u8BBF\u95EE\u3002",
   "namedSummary": "\u56FA\u5B9A\u57DF\u540D\uFF1A{host} \xB7 Token {token}",
   "namedTokenSet": "\u5DF2\u914D\u7F6E",
   "namedTokenMissing": "\u672A\u914D\u7F6E",
@@ -2269,6 +2272,9 @@ var en2 = {
   "tunnelMode": "Mode:",
   "modeQuick": "Random URL (default)",
   "modeNamed": "Fixed domain",
+  "modeOff": "No tunnel",
+  "offOffHint": 'Public access is off: custom domains (including your own reverse proxy domain) are rejected. Click "Enable anywhere" above to restore access via your own domain (the public PIN still applies).',
+  "offOnHint": 'Public access is on via your own reverse proxy domain (PIN below); click "Stop" above to cut off external access at any time.',
   "namedSummary": "Fixed domain: {host} \xB7 Token {token}",
   "namedTokenSet": "configured",
   "namedTokenMissing": "not set",
@@ -2372,6 +2378,9 @@ var ja2 = {
   "tunnelMode": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30E2\u30FC\u30C9\uFF1A",
   "modeQuick": "\u30E9\u30F3\u30C0\u30E0\u30C9\u30E1\u30A4\u30F3\uFF08\u30C7\u30D5\u30A9\u30EB\u30C8\uFF09",
   "modeNamed": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3",
+  "modeOff": "\u30C8\u30F3\u30CD\u30EB\u4E0D\u4F7F\u7528",
+  "offOffHint": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u306F\u30AA\u30D5\u3067\u3059\uFF1A\u30AB\u30B9\u30BF\u30E0\u30C9\u30E1\u30A4\u30F3\uFF08\u81EA\u524D\u306E\u30EA\u30D0\u30FC\u30B9\u30D7\u30ED\u30AD\u30B7 \u30C9\u30E1\u30A4\u30F3\u3092\u542B\u3080\uFF09\u306F\u62D2\u5426\u3055\u308C\u307E\u3059\u3002\u4E0A\u306E\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u6709\u52B9\u5316\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u3001\u81EA\u5206\u306E\u30C9\u30E1\u30A4\u30F3\u3067\u306E\u30A2\u30AF\u30BB\u30B9\u304C\u5FA9\u65E7\u3057\u307E\u3059\uFF08\u30D1\u30D6\u30EA\u30C3\u30AF PIN \u306F\u5F15\u304D\u7D9A\u304D\u6709\u52B9\uFF09\u3002",
+  "offOnHint": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u6709\u52B9\uFF1A\u81EA\u524D\u30EA\u30D0\u30FC\u30B9\u30D7\u30ED\u30AD\u30B7\u306E\u30C9\u30E1\u30A4\u30F3\u7D4C\u7531\u3067\u30A2\u30AF\u30BB\u30B9\uFF08PIN \u306F\u4E0B\u8A18\uFF09\u3002\u4E0A\u306E\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u3092\u505C\u6B62\u300D\u3092\u30AF\u30EA\u30C3\u30AF\u3059\u308B\u3068\u5916\u90E8\u30A2\u30AF\u30BB\u30B9\u3092\u5207\u65AD\u3067\u304D\u307E\u3059\u3002",
   "namedSummary": "\u56FA\u5B9A\u30C9\u30E1\u30A4\u30F3\uFF1A{host} \xB7 Token {token}",
   "namedTokenSet": "\u8A2D\u5B9A\u6E08\u307F",
   "namedTokenMissing": "\u672A\u8A2D\u5B9A",
@@ -2586,8 +2595,17 @@ function PocketSettingsTab({ rpcCall, t }) {
   };
   const [tunnelCfg, setTunnelCfg] = (0, import_react2.useState)(null);
   const switchToQuick = async () => {
+    setTunnelCfg(null);
     try {
       setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: "quick" }));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  const switchToOff = async () => {
+    setTunnelCfg(null);
+    try {
+      setStatus(await call(POCKET_ENDPOINTS.tunnelSetConfig, { mode: "off" }));
     } catch (err) {
       setError(err.message);
     }
@@ -2716,6 +2734,8 @@ function PocketSettingsTab({ rpcCall, t }) {
   const tunnelStateStarted = tunnelState?.startedAt ?? null;
   const tunnelModeView = status?.tunnelConfig ?? { mode: "quick", hostname: "", tokenSet: false };
   const namedMode = tunnelModeView.mode === "named";
+  const offMode = tunnelModeView.mode === "off";
+  const publicOn = Boolean(tunnelUrl) || offMode && status?.offPublicEnabled === true;
   const namedActive = namedMode || tunnelCfg !== null;
   const errText = (msg) => {
     const s = String(msg ?? "");
@@ -2892,13 +2912,16 @@ function PocketSettingsTab({ rpcCall, t }) {
         "div",
         { style: { display: "flex", alignItems: "center", justifyContent: "space-between" } },
         (0, import_react2.createElement)("span", { style: { fontWeight: 600, fontSize: 13 } }, t("wanAccess")),
-        tunnelUrl ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
+        // 「开启公网访问」按钮状态跟随 publicOn（issue #268）：off 模式由公网访问
+        // 开关驱动、其余模式由隧道地址驱动；开→「关闭公网」、关→「开启公网访问」，
+        // 与原版交互一致。off 模式点击开启时服务端不建隧道，只放行自定义域名。
+        publicOn ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopTunnel")) : tunnelRestarting ? (0, import_react2.createElement)("button", { style: { ...styles.btn, height: 28, padding: "0 12px", fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" }, onClick: stopTunnel }, t("stopReconnect")) : (0, import_react2.createElement)(
           "button",
           { style: { ...styles.primary, height: 28, padding: "0 14px", fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting },
           busy || tunnelStarting ? t("opening") : t("enable")
         )
       ),
-      tunnelRestarting ? (0, import_react2.createElement)(
+      offMode ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t(publicOn ? "offOnHint" : "offOffHint")) : tunnelRestarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-warn-primary,#b45309)" } },
         errText(tunnelStateDetail) || t("reconnecting")
@@ -2910,7 +2933,7 @@ function PocketSettingsTab({ rpcCall, t }) {
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-error-primary,#dc2626)" } },
         fmt(t, "error", { detail: errText(tunnelStateDetail) || t("unknownError") })
-      ) : !tunnelUrl && !isDesktop ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t("wanOffHint")) : null,
+      ) : !tunnelUrl && !offMode && !isDesktop ? (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 8 } }, t("wanOffHint")) : null,
       status ? (0, import_react2.createElement)(
         "div",
         null,
@@ -2923,8 +2946,11 @@ function PocketSettingsTab({ rpcCall, t }) {
           (0, import_react2.createElement)(
             "span",
             { style: { display: "inline-flex", gap: 6 } },
-            (0, import_react2.createElement)("button", { style: modeBtnStyle(!namedActive), onClick: namedMode ? switchToQuick : tunnelCfg ? () => setTunnelCfg(null) : void 0 }, t("modeQuick")),
-            (0, import_react2.createElement)("button", { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? "", token: "", err: null }) }, t("modeNamed"))
+            (0, import_react2.createElement)("button", { style: modeBtnStyle(!namedActive && !offMode), onClick: namedMode || offMode ? switchToQuick : tunnelCfg ? () => setTunnelCfg(null) : void 0 }, t("modeQuick")),
+            (0, import_react2.createElement)("button", { style: modeBtnStyle(namedActive), onClick: () => setTunnelCfg(tunnelCfg ? null : { hostname: tunnelModeView.hostname ?? "", token: "", err: null }) }, t("modeNamed")),
+            // off 按钮和另两个不同：任何模式下点它都应该能切过去（不像「随机域名」
+            // 在已选中时不可点——那样在 quick 模式下它就是颗死按钮）
+            (0, import_react2.createElement)("button", { style: modeBtnStyle(offMode), onClick: offMode ? void 0 : switchToOff }, t("modeOff"))
           ),
           (0, import_react2.createElement)(
             "div",
@@ -2988,7 +3014,9 @@ function PocketSettingsTab({ rpcCall, t }) {
           )
         ),
         // 访问密码行：值 + 自定义（自定义输入态整体替换）
-        tunnelUrl && status.accessToken ? row(
+        // 「不使用隧道」（issue #268）：自建反向代理的域名同样走公网密码，
+        // 没有隧道时也要能看到/自定义这个密码，否则用户不知道输入什么。
+        (tunnelUrl || offMode) && status.accessToken ? row(
           t("pinLabel"),
           customPin?.which === "public" ? null : (0, import_react2.createElement)(
             "span",
