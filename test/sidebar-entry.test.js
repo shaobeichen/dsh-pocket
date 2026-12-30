@@ -148,7 +148,7 @@ test('图标跨版本动态解析：有手机图标直接用、没有则文字�
   }
 });
 
-test('侧边栏主面板单栏居中，卡片下方赞助区纯展示且只留邮箱', () => {
+test('侧边栏主面板单栏居中，赞助区紧凑地插在手机访问头部下方且纯展示', () => {
   const apply = loadApply({});
   const ctx = fakeCtx();
   apply(ctx);
@@ -159,13 +159,23 @@ test('侧边栏主面板单栏居中，卡片下方赞助区纯展示且只留�
   assert.equal(col.props.style.margin, '0 auto', '单栏内容在主栏水平居中');
   assert.equal(col.props.style.maxWidth, 480, '与手机访问设置卡片同宽');
   assert.equal(col.props.style.display, undefined, '不再并排右侧');
-  assert.equal(col.children.length, 3, '标题 → 手机访问设置卡片 → 赞助区纵向排列');
-  const [header, settingsTab, sponsor] = col.children;
+  assert.equal(col.children.length, 2, '标题 + 手机访问设置卡片，赞助区不另起独立大卡片');
+  const [header, settingsTab] = col.children;
   assert.equal(header.type, 'div');
-  assert.equal(settingsTab.type.name, 'PocketSettingsTab', '赞助区位于手机访问卡片之后');
+  assert.equal(settingsTab.type.name, 'PocketSettingsTab');
+  const sponsor = settingsTab.props.sponsorSlot;
+  assert.ok(sponsor, '赞助区通过 slot 插进设置卡片内部');
   const sponsorCard = sponsor.type(sponsor.props);
-  assert.equal(sponsorCard.props.style.width, '100%', '赞助区与设置卡片同宽');
-  assert.equal(sponsorCard.props.style.marginTop, 16, '与上方卡片留出间距');
+  assert.equal(sponsorCard.props.style.padding, '10px 12px', '高度压成紧凑信息带');
+  assert.equal(sponsorCard.props.style.marginTop, 16, '与手机访问头部留出间距');
+
+  // 位置守卫：紧跟头部（starCta）之后、局域网访问（lanAccess）之前
+  const src = readFileSync(new URL('../client/index.jsx', import.meta.url), 'utf8');
+  const headEnd = src.indexOf("t('starCta')");
+  const slotPos = src.indexOf('sponsorSlot ?? null');
+  const lanPos = src.indexOf("t('lanAccess')");
+  assert.ok(headEnd > 0 && headEnd < slotPos && slotPos < lanPos,
+    '赞助区紧跟手机访问头部、位于局域网访问之前');
 
   const texts = [];
   const visit = (node) => {

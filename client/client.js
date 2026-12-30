@@ -2522,7 +2522,7 @@ function applyMobileRightbarSetting(enabled) {
   document.body?.setAttribute(MOBILE_RIGHTBAR_ATTRIBUTE, on ? "on" : "off");
   window.dispatchEvent(new CustomEvent(MOBILE_RIGHTBAR_EVENT, { detail: { enabled: on } }));
 }
-function PocketSettingsTab({ rpcCall, t }) {
+function PocketSettingsTab({ rpcCall, t, sponsorSlot }) {
   const [status, setStatus] = (0, import_react2.useState)(null);
   const [busy, setBusy] = (0, import_react2.useState)(false);
   const [error, setError] = (0, import_react2.useState)(null);
@@ -2888,6 +2888,8 @@ function PocketSettingsTab({ rpcCall, t }) {
         )
       )
     ),
+    // 侧边栏主面板专属：紧跟「手机访问」头部的紧凑赞助展示区（设置页入口不传，保持原样）
+    sponsorSlot ?? null,
     // 桌面端不显示更新/重启横幅（更新由 DSH Desktop 管理），也不需要额外提示
     // 重启后提示（进程在后台运行，停止方法）——左侧蓝色色条（桌面端不会触发本插件的自重启）
     !isDesktop && restartNotice ? (0, import_react2.createElement)(
@@ -3240,24 +3242,27 @@ function SponsorCard({ t }) {
     "div",
     {
       style: {
-        width: "100%",
         boxSizing: "border-box",
         marginTop: 16,
-        background: "var(--dsw-alias-bg-layer-1,#fff)",
-        border: "1px solid var(--dsw-alias-border-l2,#e5e7eb)",
-        borderRadius: 12,
-        padding: "16px 20px"
+        padding: "10px 12px",
+        background: "var(--dsw-alias-bg-layer-2,#f7f8fa)",
+        borderRadius: 8
       }
     },
-    (0, import_react2.createElement)("div", { style: { fontSize: 14, fontWeight: 600 } }, t("sponsorTitle")),
-    (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 10 } }, t("sponsorCta")),
-    (0, import_react2.createElement)("div", { style: { ...styles.code, margin: "6px 0 0", userSelect: "text" } }, SPONSOR_EMAIL),
     (0, import_react2.createElement)(
       "div",
-      { style: styles.block },
-      (0, import_react2.createElement)("div", { style: styles.muted }, t("sponsorThanks")),
-      (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 10, textAlign: "center", padding: "14px 0" } }, t("sponsorEmpty"))
-    )
+      { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 } },
+      (0, import_react2.createElement)("strong", { style: { fontSize: 13 } }, t("sponsorTitle")),
+      (0, import_react2.createElement)("span", { style: styles.muted }, t("sponsorEmpty"))
+    ),
+    (0, import_react2.createElement)(
+      "div",
+      { style: { ...styles.muted, marginTop: 4 } },
+      t("sponsorCta"),
+      " ",
+      (0, import_react2.createElement)("span", { style: { ...styles.code, margin: 0, userSelect: "text" } }, SPONSOR_EMAIL)
+    ),
+    (0, import_react2.createElement)("div", { style: { ...styles.muted, marginTop: 4 } }, t("sponsorThanks"))
   );
 }
 function PocketPanel({ rpcCall, t }) {
@@ -3281,8 +3286,7 @@ function PocketPanel({ rpcCall, t }) {
         (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
         (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
       ),
-      (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t }),
-      (0, import_react2.createElement)(SponsorCard, { t })
+      (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t, sponsorSlot: (0, import_react2.createElement)(SponsorCard, { t }) })
     )
   );
 }

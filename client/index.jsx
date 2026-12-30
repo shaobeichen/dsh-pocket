@@ -72,7 +72,7 @@ function applyMobileRightbarSetting(enabled) {
   window.dispatchEvent(new CustomEvent(MOBILE_RIGHTBAR_EVENT, { detail: { enabled: on } }));
 }
 
-function PocketSettingsTab({ rpcCall, t }) {
+function PocketSettingsTab({ rpcCall, t, sponsorSlot }) {
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -467,6 +467,9 @@ function PocketSettingsTab({ rpcCall, t }) {
       ),
     ),
 
+    // 侧边栏主面板专属：紧跟「手机访问」头部的紧凑赞助展示区（设置页入口不传，保持原样）
+    sponsorSlot ?? null,
+
     // 桌面端不显示更新/重启横幅（更新由 DSH Desktop 管理），也不需要额外提示
 
     // 重启后提示（进程在后台运行，停止方法）——左侧蓝色色条（桌面端不会触发本插件的自重启）
@@ -764,35 +767,37 @@ function PocketPanelIcon({ size }) {
   return h('span', { style: { fontSize: Math.max(12, (size ?? 16) - 2), lineHeight: 1 } }, '▣');
 }
 
-// 侧边栏主面板中「手机访问」卡片下方的赞助展示区：文案对应 README 的「❤️ 赞助商」段落。
-// 当前尚无赞助商，仅占位纯展示——不放任何链接、按钮或微信号，只留邮箱文本。
+// 侧边栏主面板「手机访问」头部下方的紧凑赞助展示区：文案对应 README 的「❤️ 赞助商」段落。
+// 当前尚无赞助商，仅占位纯展示——不放任何链接、按钮或微信号，只留邮箱文本；整体高度
+// 控制在原独立卡片的一半左右，作为设置卡片内的一条浅色信息带。
 const SPONSOR_EMAIL = 'shaobeichen@outlook.com';
 
 function SponsorCard({ t }) {
   return h('div', {
     style: {
-      width: '100%',
       boxSizing: 'border-box',
       marginTop: 16,
-      background: 'var(--dsw-alias-bg-layer-1,#fff)',
-      border: '1px solid var(--dsw-alias-border-l2,#e5e7eb)',
-      borderRadius: 12,
-      padding: '16px 20px',
+      padding: '10px 12px',
+      background: 'var(--dsw-alias-bg-layer-2,#f7f8fa)',
+      borderRadius: 8,
     },
   },
-    h('div', { style: { fontSize: 14, fontWeight: 600 } }, t('sponsorTitle')),
-    h('div', { style: { ...styles.muted, marginTop: 10 } }, t('sponsorCta')),
-    h('div', { style: { ...styles.code, margin: '6px 0 0', userSelect: 'text' } }, SPONSOR_EMAIL),
-    h('div', { style: styles.block },
-      h('div', { style: styles.muted }, t('sponsorThanks')),
-      h('div', { style: { ...styles.muted, marginTop: 10, textAlign: 'center', padding: '14px 0' } }, t('sponsorEmpty')),
+    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+      h('strong', { style: { fontSize: 13 } }, t('sponsorTitle')),
+      h('span', { style: styles.muted }, t('sponsorEmpty')),
     ),
+    h('div', { style: { ...styles.muted, marginTop: 4 } },
+      t('sponsorCta'),
+      ' ',
+      h('span', { style: { ...styles.code, margin: 0, userSelect: 'text' } }, SPONSOR_EMAIL),
+    ),
+    h('div', { style: { ...styles.muted, marginTop: 4 } }, t('sponsorThanks')),
   );
 }
 
 // 侧边栏独立入口对应的主面板：复用设置页的 PocketSettingsTab，两个入口共享同一
 // RPC 与轮询逻辑，不存在两套实现；只有面板被选中时才挂载，不会双份轮询。
-// 单栏纵向排列并水平居中：标题 → 手机访问设置卡片 → 纯展示的赞助区（在卡片下方）。
+// 单栏水平居中；赞助区作为 slot 插进设置卡片的「手机访问」头部下方，与「局域网访问」之间。
 function PocketPanel({ rpcCall, t }) {
   return h('div', {
     style: {
@@ -808,8 +813,7 @@ function PocketPanel({ rpcCall, t }) {
       h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t('section')),
       h('div', { style: styles.muted, marginTop: 4 }, t('subtitle')),
     ),
-    h(PocketSettingsTab, { rpcCall, t }),
-    h(SponsorCard, { t }),
+    h(PocketSettingsTab, { rpcCall, t, sponsorSlot: h(SponsorCard, { t }) }),
   ));
 }
 
