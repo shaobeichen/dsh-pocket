@@ -48,6 +48,7 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 var import_react2 = require("react");
+var primitives4 = __toESM(require("@deepseek-ai/dsh-client-ui-primitives"), 1);
 
 // client/api.js
 var POCKET_RPC_CHANNEL = "/dsh-pocket";
@@ -117,9 +118,6 @@ function redactStatus(s) {
   };
 }
 
-// client/mobile/MobileNavToggle.tsx
-var primitives = __toESM(require("@deepseek-ai/dsh-client-ui-primitives"), 1);
-
 // client/mobile/icon-compat.mjs
 var MOBILE_ICON_CANDIDATES = {
   panelLeft: [
@@ -166,6 +164,9 @@ function resolveMobileIcons(registry) {
   }
   return resolved;
 }
+
+// client/mobile/MobileNavToggle.tsx
+var primitives = __toESM(require("@deepseek-ai/dsh-client-ui-primitives"), 1);
 
 // client/mobile/MobileIcon.tsx
 function MobileIcon({ icon, name: name2, size }) {
@@ -3200,6 +3201,52 @@ function PocketSettingsTab({ rpcCall, t }) {
     )
   );
 }
+var POCKET_ICON_CANDIDATES = [
+  "IconPhoneOutlineRegular",
+  "IconPhoneOutlineMedium",
+  "IconSmartphoneOutlineRegular",
+  "IconSmartphoneOutlineMedium",
+  "IconDeviceMobileOutlineRegular",
+  "IconDeviceMobileOutlineMedium",
+  "IconMobileOutlineRegular",
+  "IconMobileOutlineMedium",
+  "IconPhoneOutline16",
+  "IconPhoneOutline",
+  "IconSmartphoneOutline16",
+  "IconMobileOutline16",
+  "IconDeviceMobileOutline16",
+  "IconQrCodeOutlineRegular"
+];
+function PocketPanelIcon({ size }) {
+  const Icon = pickIcon(primitives4, POCKET_ICON_CANDIDATES);
+  if (Icon) return (0, import_react2.createElement)(Icon, { size });
+  return (0, import_react2.createElement)("span", { style: { fontSize: Math.max(12, (size ?? 16) - 2), lineHeight: 1 } }, "\u25A3");
+}
+function PocketPanel({ rpcCall, t }) {
+  return (0, import_react2.createElement)(
+    "div",
+    {
+      style: {
+        height: "100%",
+        overflowY: "auto",
+        padding: "24px 32px",
+        font: "inherit",
+        color: "var(--dsw-alias-label-primary, inherit)"
+      }
+    },
+    (0, import_react2.createElement)(
+      "div",
+      { style: { maxWidth: 640 } },
+      (0, import_react2.createElement)(
+        "div",
+        { style: { marginBottom: 16 } },
+        (0, import_react2.createElement)("h2", { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t("section")),
+        (0, import_react2.createElement)("div", { style: styles.muted, marginTop: 4 }, t("subtitle"))
+      ),
+      (0, import_react2.createElement)(PocketSettingsTab, { rpcCall, t })
+    )
+  );
+}
 function apply(ctx) {
   const pocketConn = ctx?.connection;
   if (pocketConn && document.querySelector("script[data-dsh-pocket-transport-shim]")) {
@@ -3242,6 +3289,31 @@ function apply(ctx) {
         inject: () => ({ rpcCall, t: translate })
       },
       PocketSettingsTab
+    )
+  );
+  ctx.slots.inject(
+    "sidebar.panellist",
+    () => ctx.slots.register(
+      {
+        name: "sidebar.panellist",
+        id: "pocket",
+        order: 20,
+        locale: NS2,
+        label: () => translate("section")
+      },
+      PocketPanelIcon
+    )
+  );
+  ctx.slots.inject(
+    "main",
+    () => ctx.slots.register(
+      {
+        name: "main",
+        key: "pocket",
+        locale: NS2,
+        inject: () => ({ rpcCall, t: translate })
+      },
+      PocketPanel
     )
   );
 }

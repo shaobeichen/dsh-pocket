@@ -8,8 +8,10 @@
 // 国内直连被墙，普通用户用不了。专注扫码同屏这一件事。
 
 import { createElement as h, useEffect, useRef, useState } from 'react';
+import * as primitives from '@deepseek-ai/dsh-client-ui-primitives';
 
 import { POCKET_RPC_CHANNEL, POCKET_ENDPOINTS, MOBILE_RIGHTBAR_ATTRIBUTE, MOBILE_RIGHTBAR_EVENT, redactStatus, compareVersions } from './api.js';
+import { pickIcon } from './mobile/icon-compat.mjs';
 import { mobileApply } from './mobile/mobile-apply.tsx';
 import { NS as POCKET_NS, zh as POCKET_ZH, en as POCKET_EN, ja as POCKET_JA } from './pocket-locales.js';
 
@@ -736,6 +738,53 @@ function PocketSettingsTab({ rpcCall, t }) {
   );
 }
 
+// 侧边栏「手机访问」入口图标：跨版本 DSH 的 primitives 图标导出命名多次变更
+// （Icon*Outline16 → Icon*OutlineRegular/Medium），按候选顺序动态解析，找不到时用
+// 文字字形兜底，绝不返回 undefined 打崩整条 slot（见 client/mobile/icon-compat.mjs）。
+const POCKET_ICON_CANDIDATES = [
+  'IconPhoneOutlineRegular',
+  'IconPhoneOutlineMedium',
+  'IconSmartphoneOutlineRegular',
+  'IconSmartphoneOutlineMedium',
+  'IconDeviceMobileOutlineRegular',
+  'IconDeviceMobileOutlineMedium',
+  'IconMobileOutlineRegular',
+  'IconMobileOutlineMedium',
+  'IconPhoneOutline16',
+  'IconPhoneOutline',
+  'IconSmartphoneOutline16',
+  'IconMobileOutline16',
+  'IconDeviceMobileOutline16',
+  'IconQrCodeOutlineRegular',
+];
+
+function PocketPanelIcon({ size }) {
+  const Icon = pickIcon(primitives, POCKET_ICON_CANDIDATES);
+  if (Icon) return h(Icon, { size });
+  return h('span', { style: { fontSize: Math.max(12, (size ?? 16) - 2), lineHeight: 1 } }, '▣');
+}
+
+// 侧边栏独立入口对应的主面板：复用设置页的 PocketSettingsTab，两个入口共享同一
+// RPC 与轮询逻辑，不存在两套实现；只有面板被选中时才挂载，不会双份轮询。
+function PocketPanel({ rpcCall, t }) {
+  return h('div', {
+    style: {
+      height: '100%',
+      overflowY: 'auto',
+      padding: '24px 32px',
+      font: 'inherit',
+      color: 'var(--dsw-alias-label-primary, inherit)',
+    },
+  },
+  h('div', { style: { maxWidth: 640 } },
+    h('div', { style: { marginBottom: 16 } },
+      h('h2', { style: { margin: 0, fontSize: 18, fontWeight: 600 } }, t('section')),
+      h('div', { style: styles.muted, marginTop: 4 }, t('subtitle')),
+    ),
+    h(PocketSettingsTab, { rpcCall, t }),
+  ));
+}
+
 export function apply(ctx) {
   // connection.isLoopback 兜底（issue #58 / #255）。
   // 注：代理注入的 loopback 补丁（proxy.mjs LOOPBACK_ENV_PATCH）已在 #105 移除——
@@ -794,6 +843,34 @@ export function apply(ctx) {
         inject: () => ({ rpcCall, t: translate }),
       },
       PocketSettingsTab,
+    ),
+  );
+
+  // 侧边栏独立入口（新版 DSH 客户端）：与「插件」(order 0)、「自动化任务」(order 10)
+  // 同排，order 20 紧邻「更多」，点击后在中间主栏打开手机访问页。两个入口并存。
+  // 旧版 DSH 未声明 sidebar.panellist / main：声明感知的 slots.inject() 会静默等待，
+  // 不会注册也不会报错，设置里的「手机访问」入口照常可用。
+  ctx.slots.inject('sidebar.panellist', () =>
+    ctx.slots.register(
+      {
+        name: 'sidebar.panellist',
+        id: 'pocket',
+        order: 20,
+        locale: POCKET_NS,
+        label: () => translate('section'),
+      },
+      PocketPanelIcon,
+    ),
+  );
+  ctx.slots.inject('main', () =>
+    ctx.slots.register(
+      {
+        name: 'main',
+        key: 'pocket',
+        locale: POCKET_NS,
+        inject: () => ({ rpcCall, t: translate }),
+      },
+      PocketPanel,
     ),
   );
 }

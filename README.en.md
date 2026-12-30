@@ -79,7 +79,10 @@ Thanks to the following sponsors for supporting the continued development of dsh
 
 ## 🚀 Usage
 
-**Where the entry is**: after installing and restarting `dsh web`, open **Settings** — the left sidebar shows **"Phone access"** at the top level (same level as General / Models):
+**Where the entry is**: after installing and restarting `dsh web`, there are two entries that open the same Phone access page:
+
+1. **Main left sidebar**: **"Phone access"** in the same row as Plugins / Scheduled tasks (newer DSH clients; automatically hidden on older versions without the sidebar panel slot)
+2. **Settings → Phone access**: top level, same as General / Models, available on all versions:
 
 <p align="center">
   <img src="docs/entry.jpg" alt="Phone access entry" width="70%">
