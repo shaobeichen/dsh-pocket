@@ -1,3 +1,10 @@
+# [2.15.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.14.0...v2.15.0) (2026-12-30)
+
+
+### Features
+
+* **client:** 侧边栏新增「手机访问」独立入口，与设置页入口并存 ([a279287](https://github.com/shaobeichen/dsh-pocket/commit/a279287767c21cfcea981cec97b95be7e2ef1e45))
+
 # [2.14.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.13.4...v2.14.0) (2026-12-30)
 
 
