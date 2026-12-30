@@ -1,3 +1,10 @@
+# [2.16.0](https://github.com/shaobeichen/dsh-pocket/compare/v2.15.1...v2.16.0) (2026-12-30)
+
+
+### Features
+
+* **client:** 侧边栏手机访问面板新增纯展示赞助区（仅留邮箱） ([7d37f74](https://github.com/shaobeichen/dsh-pocket/commit/7d37f74acec449513076202c6264f30492bb91d2))
+
 ## [2.15.1](https://github.com/shaobeichen/dsh-pocket/compare/v2.15.0...v2.15.1) (2026-12-30)
 
 
